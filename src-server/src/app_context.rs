@@ -5,13 +5,14 @@ use std::{
 };
 
 use parking_lot::{Mutex, RwLock};
-use tokio::sync::broadcast;
+use tokio::sync::{Notify, broadcast};
 
 use crate::{
     bili_client::BiliClient,
     config::Config,
     downloader::download_manager::DownloadManager,
     events::ServerEvent,
+    fav_watcher::FavWatchStatus,
     plugin::plugin_manager::PluginManager,
 };
 
@@ -27,6 +28,9 @@ pub struct AppContext {
     pub download_manager: OnceLock<DownloadManager>,
     pub plugin_manager: OnceLock<PluginManager>,
     pub event_tx: broadcast::Sender<ServerEvent>,
+    pub fav_watch_notify: Arc<Notify>,
+    pub fav_watch_lock: tokio::sync::Mutex<()>,
+    pub fav_watch_status: Mutex<FavWatchStatus>,
     recent_logs: Mutex<VecDeque<String>>,
 }
 
@@ -44,6 +48,9 @@ impl AppContext {
             download_manager: OnceLock::new(),
             plugin_manager: OnceLock::new(),
             event_tx,
+            fav_watch_notify: Arc::new(Notify::new()),
+            fav_watch_lock: tokio::sync::Mutex::new(()),
+            fav_watch_status: Mutex::new(FavWatchStatus::default()),
             recent_logs: Mutex::new(VecDeque::with_capacity(MAX_RECENT_LOGS)),
         }))
     }

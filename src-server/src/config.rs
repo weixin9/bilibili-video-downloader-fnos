@@ -44,6 +44,9 @@ pub struct Config {
     pub danmaku_config: CanvasConfig,
     pub file_exist_action: FileExistAction,
     pub auto_start_download_task: bool,
+    pub auto_download_fav_enabled: bool,
+    pub auto_download_fav_interval_sec: u64,
+    pub auto_download_fav_folder_ids: Vec<i64>,
 }
 
 impl Config {
@@ -153,6 +156,9 @@ impl Config {
             danmaku_config: CanvasConfig::default(),
             file_exist_action: FileExistAction::Overwrite,
             auto_start_download_task: true,
+            auto_download_fav_enabled: false,
+            auto_download_fav_interval_sec: 300,
+            auto_download_fav_folder_ids: Vec::new(),
         }
     }
 }

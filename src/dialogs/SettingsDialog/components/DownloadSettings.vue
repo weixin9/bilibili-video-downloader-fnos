@@ -3,9 +3,17 @@ import { useStore } from '../../../store.ts'
 import { VueDraggable } from 'vue-draggable-plus'
 import ColorfulTag from '../../../components/ColorfulTag.vue'
 import { getVideoQualityName, getAudioQualityName, getCodecTypeName } from '../../../utils.tsx'
-import { NTooltip, NCheckbox, NRadioGroup, NRadioButton } from 'naive-ui'
+import { NTooltip, NCheckbox, NRadioGroup, NRadioButton, NSelect } from 'naive-ui'
 
 const store = useStore()
+
+const favWatchIntervalOptions = [
+  { label: '每 1 分钟', value: 60 },
+  { label: '每 3 分钟', value: 180 },
+  { label: '每 5 分钟', value: 300 },
+  { label: '每 10 分钟', value: 600 },
+  { label: '每 30 分钟', value: 1800 },
+]
 </script>
 
 <template>
@@ -133,11 +141,27 @@ const store = useStore()
       </n-radio-group>
     </div>
 
-    <div class="flex flex-col">
+    <div class="flex flex-col gap-1">
       <span class="font-bold">其他</span>
       <n-checkbox class="w-fit" v-model:checked="store.config.auto_start_download_task">
         创建下载任务后自动开始
       </n-checkbox>
+      <div class="flex items-center gap-2 flex-wrap">
+        <n-tooltip placement="top" trigger="hover">
+          <div>开启后仅会自动下载后续新收藏的视频/番剧，不会下载历史旧收藏</div>
+          <template #trigger>
+            <n-checkbox class="w-fit" v-model:checked="store.config.auto_download_fav_enabled">
+              新增收藏自动下载到 NAS
+            </n-checkbox>
+          </template>
+        </n-tooltip>
+        <n-select
+          v-if="store.config.auto_download_fav_enabled"
+          v-model:value="store.config.auto_download_fav_interval_sec"
+          size="tiny"
+          :options="favWatchIntervalOptions"
+          style="width: 115px" />
+      </div>
     </div>
   </div>
 </template>

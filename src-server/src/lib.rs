@@ -8,6 +8,7 @@ mod downloader;
 mod errors;
 mod events;
 mod extensions;
+mod fav_watcher;
 mod logger;
 mod plugin;
 mod types;
@@ -148,6 +149,8 @@ pub fn init_app(data_dir: PathBuf) -> eyre::Result<AppHandle> {
     if let Err(err) = app.get_download_manager().restore_download_tasks() {
         tracing::error!("启动时恢复下载任务失败: {err:?}");
     }
+
+    fav_watcher::spawn(app.clone());
 
     Ok(app)
 }

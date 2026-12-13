@@ -15,6 +15,7 @@ use crate::{
     downloader::download_manager::DownloadTaskSnapshot,
     errors::{CommandError, CommandResult},
     extensions::AppHandleExt,
+    fav_watcher::{self, FavWatchCheckResult, FavWatchStatus},
     logger,
     types::{
         available_media_formats::AvailableMediaFormats,
@@ -154,13 +155,21 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
     let config_state = app.get_config();
 
     let enable_file_logger = config.enable_file_logger;
-    let (proxy_changed, file_logger_changed) = {
+    let fav_watch_enabled = config.auto_download_fav_enabled;
+    let (proxy_changed, file_logger_changed, fav_watch_turned_on, fav_watch_changed) = {
         let current_config = config_state.read();
         (
             current_config.proxy_mode != config.proxy_mode
                 || current_config.proxy_host != config.proxy_host
                 || current_config.proxy_port != config.proxy_port,
             current_config.enable_file_logger != enable_file_logger,
+            !current_config.auto_download_fav_enabled && fav_watch_enabled,
+            current_config.auto_download_fav_enabled != fav_watch_enabled
+                || current_config.auto_download_fav_interval_sec
+                    != config.auto_download_fav_interval_sec
+                || current_config.auto_download_fav_folder_ids
+                    != config.auto_download_fav_folder_ids
+                || current_config.sessdata != config.sessdata,
         )
     };
 
@@ -185,6 +194,14 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
             logger::disable_file_logger()
                 .map_err(|err| CommandError::from("禁用文件日志失败", err))?;
         }
+    }
+
+    if fav_watch_turned_on {
+        fav_watcher::reset_baselines(&app);
+    }
+    if fav_watch_changed {
+        app.fav_watch_status.lock().enabled = fav_watch_enabled;
+        app.fav_watch_notify.notify_one();
     }
 
     Ok(())
@@ -1269,4 +1286,14 @@ pub fn delete_downloaded_item(app: AppHandle, rel_path: String) -> CommandResult
 
     tracing::info!(rel_path = rel_path, "已删除下载内容");
     Ok(())
+}
+
+pub fn get_fav_watch_status(app: AppHandle) -> FavWatchStatus {
+    app.fav_watch_status.lock().clone()
+}
+
+pub async fn trigger_fav_watch_check(app: AppHandle) -> CommandResult<FavWatchCheckResult> {
+    fav_watcher::run_check_once(&app)
+        .await
+        .map_err(|err| CommandError::from("检查新增收藏失败", err))
 }

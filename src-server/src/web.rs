@@ -454,6 +454,10 @@ async fn cmd_handler(
             Ok(args) => into_envelope_response(commands::delete_downloaded_item(app, args.rel_path)),
             Err(resp) => resp,
         },
+        "get_fav_watch_status" => Json(commands::get_fav_watch_status(app)).into_response(),
+        "trigger_fav_watch_check" => {
+            into_envelope_response(commands::trigger_fav_watch_check(app).await)
+        }
         _ => (StatusCode::NOT_FOUND, format!("Unknown command: {name}")).into_response(),
     }
 }
