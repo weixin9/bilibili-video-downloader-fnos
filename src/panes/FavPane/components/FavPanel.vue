@@ -279,6 +279,14 @@ function useFavCard(
       <span v-else class="text-gray-500">开启后仅自动下载后续新增的收藏（不回溯旧收藏）</span>
 
       <div class="ml-auto flex items-center gap-1.5">
+        <n-tag size="small" :type="store.config.auto_download_fav_enabled ? 'success' : 'default'" :bordered="false">
+          <span class="inline-flex items-center gap-1">
+            <span
+              class="w-1.5 h-1.5 rounded-full"
+              :class="store.config.auto_download_fav_enabled ? 'bg-green-500 animate-pulse' : 'bg-gray-400'" />
+            {{ store.config.auto_download_fav_enabled ? '监控中' : '未监控' }}
+          </span>
+        </n-tag>
         <n-button size="tiny" @click="favWatchConfigShowing = true">监控设置</n-button>
         <n-button size="tiny" type="primary" secondary :loading="favWatchChecking" @click="handleCheckNow">
           立即检查

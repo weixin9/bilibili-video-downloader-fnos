@@ -232,6 +232,17 @@ function useWatchLaterCard(
       <span v-else class="text-gray-500">开启后仅自动下载后续新加入「稍后再看」的视频（不回溯旧列表）</span>
 
       <div class="ml-auto flex items-center gap-1.5">
+        <n-tag
+          size="small"
+          :type="store.config.auto_download_watch_later_enabled ? 'success' : 'default'"
+          :bordered="false">
+          <span class="inline-flex items-center gap-1">
+            <span
+              class="w-1.5 h-1.5 rounded-full"
+              :class="store.config.auto_download_watch_later_enabled ? 'bg-green-500 animate-pulse' : 'bg-gray-400'" />
+            {{ store.config.auto_download_watch_later_enabled ? '监控中' : '未监控' }}
+          </span>
+        </n-tag>
         <n-button size="tiny" :loading="refreshing" @click="handleRefreshList">刷新列表</n-button>
         <n-button size="tiny" @click="configModalShowing = true">监控设置</n-button>
         <n-button size="tiny" type="primary" secondary :loading="checking" @click="handleCheckNow">立即检查</n-button>

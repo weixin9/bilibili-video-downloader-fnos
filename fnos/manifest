@@ -1,5 +1,5 @@
 appname               = bilibili-video-downloader
-version               = 0.2.1.3
+version               = 0.2.1.4
 display_name          = 哔哩哔哩视频下载器
 desc                  = 哔哩哔哩视频/番剧/课程/收藏夹/弹幕自托管下载器 (WebUI)
 arch                  = x86_64
