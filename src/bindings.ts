@@ -312,6 +312,9 @@ export const commands = {
   async listDownloadedVideos(keyword: string | null): Promise<Result<DownloadedVideoItem[], CommandError>> {
     return await rpcResult("list_downloaded_videos", { keyword });
   },
+  async deleteDownloadedItem(relPath: string): Promise<Result<null, CommandError>> {
+    return await rpcResult("delete_downloaded_item", { relPath });
+  },
 };
 
 type EventCallback<T> = (event: { payload: T }) => void;

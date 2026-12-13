@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { commands, EpisodeFileInfo, getEpisodeFileUrl } from '../../../bindings.ts'
 import { PhCopy, PhDownloadSimple, PhPlay } from '@phosphor-icons/vue'
-import { NButton, NDialog, NEmpty, NIcon, NModal, NSpin, NTag, useMessage } from 'naive-ui'
+import { NAlert, NButton, NDialog, NEmpty, NIcon, NModal, NSpin, NTag, useMessage } from 'naive-ui'
 
 const showing = defineModel<boolean>('showing', { required: true })
 const props = defineProps<{
@@ -15,6 +15,7 @@ const message = useMessage()
 const loading = ref(false)
 const files = ref<EpisodeFileInfo[]>([])
 const previewFile = ref<EpisodeFileInfo | null>(null)
+const playbackError = ref('')
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -52,11 +53,16 @@ async function loadFiles() {
 }
 
 watch(showing, (val) => {
+  playbackError.value = ''
   if (val) {
     loadFiles()
   } else {
     previewFile.value = null
   }
+})
+
+watch(previewFile, () => {
+  playbackError.value = ''
 })
 
 async function copyDirPath() {
@@ -87,11 +93,32 @@ async function copyDirPath() {
           </n-button>
         </div>
 
+        <n-alert v-if="playbackError" type="warning" closable @close="playbackError = ''">
+          {{ playbackError }}
+        </n-alert>
+
         <div v-if="previewFile" class="bg-black rounded overflow-hidden">
-          <video v-if="previewFile.is_video" :src="previewUrl" controls autoplay class="w-full max-h-96" />
+          <video
+            v-if="previewFile.is_video"
+            :key="previewUrl"
+            :src="previewUrl"
+            controls
+            autoplay
+            playsinline
+            preload="metadata"
+            class="w-full max-h-96"
+            @error="
+              playbackError = '浏览器无法解码当前视频（可能为 HEVC / AV1 编码），可点击右侧「下载」到本地播放器观看。'
+            " />
           <div v-else-if="previewFile.is_audio" class="p-4 bg-gray-900">
             <div class="text-white text-xs mb-2">{{ previewFile.name }}</div>
-            <audio :src="previewUrl" controls autoplay class="w-full" />
+            <audio
+              :key="previewUrl"
+              :src="previewUrl"
+              controls
+              autoplay
+              class="w-full"
+              @error="playbackError = '浏览器无法解码当前音频，可点击右侧「下载」到本地播放。'" />
           </div>
           <img v-else-if="previewFile.is_image" :src="previewUrl" class="max-h-96 mx-auto block" />
         </div>

@@ -132,6 +132,7 @@ function useDropdown() {
   ]
 
   async function showDropdown(e: MouseEvent) {
+    e.preventDefault()
     dropdownShowing.value = false
     await nextTick()
     dropdownShowing.value = true

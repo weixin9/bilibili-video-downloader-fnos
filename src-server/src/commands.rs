@@ -1225,3 +1225,48 @@ pub fn resolve_downloaded_file_path(app: &AppHandle, rel_path: &str) -> eyre::Re
     }
     Ok(canon_target)
 }
+
+#[instrument(level = "error", skip_all, fields(rel_path = rel_path))]
+pub fn delete_downloaded_item(app: AppHandle, rel_path: String) -> CommandResult<()> {
+    let download_dir = app.get_config().read().download_dir.clone();
+    let parts = sanitize_rel_path(Some(&rel_path))
+        .map_err(|err| CommandError::from("删除已下载内容失败", err))?;
+    if parts.is_empty() {
+        return Err(CommandError::from(
+            "删除已下载内容失败",
+            eyre!("不能删除下载根目录本身"),
+        ));
+    }
+
+    let mut target = download_dir.clone();
+    for part in parts {
+        target.push(part);
+    }
+    if !target.exists() {
+        return Ok(());
+    }
+
+    let canon_root = std::fs::canonicalize(&download_dir)
+        .map_err(|err| CommandError::from("删除已下载内容失败", err))?;
+    let canon_target = std::fs::canonicalize(&target)
+        .map_err(|err| CommandError::from("删除已下载内容失败", err))?;
+    if !canon_target.starts_with(&canon_root) || canon_target == canon_root {
+        return Err(CommandError::from(
+            "删除已下载内容失败",
+            eyre!("目标路径超出下载根目录范围"),
+        ));
+    }
+
+    if canon_target.is_dir() {
+        std::fs::remove_dir_all(&canon_target)
+            .wrap_err(format!("删除目录`{}`失败", canon_target.display()))
+            .map_err(|err| CommandError::from("删除已下载目录失败", err))?;
+    } else {
+        std::fs::remove_file(&canon_target)
+            .wrap_err(format!("删除文件`{}`失败", canon_target.display()))
+            .map_err(|err| CommandError::from("删除已下载文件失败", err))?;
+    }
+
+    tracing::info!(rel_path = rel_path, "已删除下载内容");
+    Ok(())
+}

@@ -262,6 +262,11 @@ struct BrowseDownloadedDirArgs {
 struct ListDownloadedVideosArgs {
     keyword: Option<String>,
 }
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DeleteDownloadedItemArgs {
+    rel_path: String,
+}
 
 #[allow(clippy::too_many_lines)]
 async fn cmd_handler(
@@ -443,6 +448,10 @@ async fn cmd_handler(
         },
         "list_downloaded_videos" => match parse_args::<ListDownloadedVideosArgs>(&body) {
             Ok(args) => into_envelope_response(commands::list_downloaded_videos(app, args.keyword)),
+            Err(resp) => resp,
+        },
+        "delete_downloaded_item" => match parse_args::<DeleteDownloadedItemArgs>(&body) {
+            Ok(args) => into_envelope_response(commands::delete_downloaded_item(app, args.rel_path)),
             Err(resp) => resp,
         },
         _ => (StatusCode::NOT_FOUND, format!("Unknown command: {name}")).into_response(),

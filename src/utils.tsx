@@ -130,6 +130,7 @@ export function useEpisodeDropdown(onCheck: () => void, onUncheck: () => void, o
   ]
 
   async function showDropdown(e: MouseEvent) {
+    e.preventDefault()
     dropdownShowing.value = false
     await nextTick()
     dropdownShowing.value = true

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   commands,
   DownloadedDirListing,
@@ -21,18 +21,27 @@ import {
   PhList,
   PhMagnifyingGlass,
   PhPlay,
+  PhSkipBack,
+  PhSkipForward,
   PhSquaresFour,
-  PhX,
+  PhSubtitles,
+  PhTrash,
 } from '@phosphor-icons/vue'
 import {
+  NAlert,
   NBreadcrumb,
   NBreadcrumbItem,
   NButton,
+  NCheckbox,
+  NDialog,
   NEmpty,
   NIcon,
   NInput,
   NInputGroup,
+  NModal,
+  NSelect,
   NSpin,
+  NSwitch,
   NTag,
   NTime,
   useMessage,
@@ -53,6 +62,25 @@ type ActivePreview = {
   sibling_files: DownloadedFileEntry[]
 }
 
+type SubtitleTrack = {
+  label: string
+  rel_path: string
+  vttUrl: string
+}
+
+type DeleteTarget = {
+  name: string
+  rel_path: string
+  dir_rel_path: string
+  is_dir: boolean
+}
+
+const SPEED_KEY = 'bvd_player_playback_rate'
+const VOLUME_KEY = 'bvd_player_volume'
+const AUTO_NEXT_KEY = 'bvd_player_auto_next'
+
+const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
 const store = useStore()
 const message = useMessage()
 
@@ -62,9 +90,26 @@ const keyword = ref('')
 const currentRelPath = ref<string>('')
 const videos = ref<DownloadedVideoItem[]>([])
 const dirListing = ref<DownloadedDirListing>()
+
+const playerModalShowing = ref(false)
 const activePreview = ref<ActivePreview | null>(null)
+const videoElRef = ref<HTMLVideoElement | null>(null)
+const audioElRef = ref<HTMLAudioElement | null>(null)
+const playbackError = ref<string>('')
+const playbackRate = ref<number>(Number(localStorage.getItem(SPEED_KEY) || '1') || 1)
+const savedVolume = ref<number>(Math.min(1, Math.max(0, Number(localStorage.getItem(VOLUME_KEY) ?? '1'))))
+const autoNext = ref<boolean>(localStorage.getItem(AUTO_NEXT_KEY) !== '0')
+
+const subtitleTracks = ref<SubtitleTrack[]>([])
+const activeSubtitlePath = ref<string>('')
+
 const textPreviewContent = ref('')
 const textPreviewLoading = ref(false)
+
+const deleteModalShowing = ref(false)
+const deleteTarget = ref<DeleteTarget | null>(null)
+const deleteWholeFolder = ref(false)
+const deleting = ref(false)
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -90,6 +135,146 @@ const filteredFiles = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
   if (!kw) return dirListing.value.files
   return dirListing.value.files.filter((f) => f.name.toLowerCase().includes(kw))
+})
+
+const playlist = computed<Array<{ rel_path: string; open: () => void }>>(() => {
+  if (viewMode.value === 'videos') {
+    return videos.value.map((item) => ({
+      rel_path: item.rel_path,
+      open: () => openPreviewFromVideo(item),
+    }))
+  }
+  const files = dirListing.value?.files ?? []
+  return files
+    .filter((f) => f.is_video || f.is_audio)
+    .map((file) => ({
+      rel_path: file.rel_path,
+      open: () => openPreviewFromFile(file, files),
+    }))
+})
+
+const currentPlaylistIndex = computed(() => {
+  if (!activePreview.value) return -1
+  return playlist.value.findIndex((item) => item.rel_path === activePreview.value?.rel_path)
+})
+
+const hasPrev = computed(() => currentPlaylistIndex.value > 0)
+const hasNext = computed(
+  () => currentPlaylistIndex.value >= 0 && currentPlaylistIndex.value < playlist.value.length - 1,
+)
+
+function playPrev() {
+  if (hasPrev.value) {
+    playlist.value[currentPlaylistIndex.value - 1].open()
+  }
+}
+
+function playNext() {
+  if (hasNext.value) {
+    playlist.value[currentPlaylistIndex.value + 1].open()
+  }
+}
+
+function revokeSubtitleTracks() {
+  for (const track of subtitleTracks.value) {
+    URL.revokeObjectURL(track.vttUrl)
+  }
+  subtitleTracks.value = []
+  activeSubtitlePath.value = ''
+}
+
+function srtToVtt(srtText: string): string {
+  const normalized = srtText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim()
+  const converted = normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')
+  return `WEBVTT\n\n${converted}\n`
+}
+
+async function prepareSubtitles(siblingFiles: DownloadedFileEntry[]) {
+  revokeSubtitleTracks()
+  const candidates = siblingFiles.filter((f) => {
+    const lower = f.name.toLowerCase()
+    return lower.endsWith('.srt') || lower.endsWith('.vtt')
+  })
+  if (candidates.length === 0) return
+
+  const loaded: SubtitleTrack[] = []
+  for (const sub of candidates) {
+    try {
+      const resp = await fetch(getDownloadedFileUrl(sub.rel_path, false))
+      if (!resp.ok) continue
+      const text = await resp.text()
+      const vttText = sub.name.toLowerCase().endsWith('.vtt') ? text : srtToVtt(text)
+      const blob = new Blob([vttText], { type: 'text/vtt;charset=utf-8' })
+      loaded.push({
+        label: sub.name,
+        rel_path: sub.rel_path,
+        vttUrl: URL.createObjectURL(blob),
+      })
+    } catch {
+      // ignore subtitle load errors
+    }
+  }
+  subtitleTracks.value = loaded
+  if (loaded.length > 0) {
+    activeSubtitlePath.value = loaded[0].rel_path
+  }
+}
+
+const activeSubtitleTrack = computed(() => {
+  return subtitleTracks.value.find((t) => t.rel_path === activeSubtitlePath.value) ?? null
+})
+
+const subtitleOptions = computed(() => [
+  { label: '关闭字幕', value: '' },
+  ...subtitleTracks.value.map((t) => ({ label: t.label, value: t.rel_path })),
+])
+
+function applyRateAndVolume(el: HTMLMediaElement | null) {
+  if (!el) return
+  el.playbackRate = playbackRate.value
+  el.volume = savedVolume.value
+}
+
+function onMediaLoaded() {
+  playbackError.value = ''
+  const el = activePreview.value?.is_video ? videoElRef.value : audioElRef.value
+  applyRateAndVolume(el)
+}
+
+function setPlaybackRate(rate: number) {
+  playbackRate.value = rate
+  localStorage.setItem(SPEED_KEY, String(rate))
+  const el = activePreview.value?.is_video ? videoElRef.value : audioElRef.value
+  if (el) {
+    el.playbackRate = rate
+  }
+}
+
+function onRateChange(e: Event) {
+  const el = e.target as HTMLMediaElement
+  playbackRate.value = el.playbackRate
+  localStorage.setItem(SPEED_KEY, String(el.playbackRate))
+}
+
+function onVolumeChange(e: Event) {
+  const el = e.target as HTMLMediaElement
+  savedVolume.value = el.volume
+  localStorage.setItem(VOLUME_KEY, String(el.volume))
+}
+
+function onMediaEnded() {
+  if (autoNext.value && hasNext.value) {
+    playNext()
+  }
+}
+
+function onMediaError() {
+  playbackError.value =
+    '浏览器无法解码当前媒体文件（B站 4K/高画质常见为 HEVC 或 AV1 编码，部分浏览器不支持），可下载到本地使用 PotPlayer / VLC / IINA 播放，或在设置中将视频编码优先级调整为 AVC。'
+}
+
+watch(autoNext, (val) => {
+  localStorage.setItem(AUTO_NEXT_KEY, val ? '1' : '0')
 })
 
 async function loadVideos() {
@@ -130,6 +315,7 @@ async function refresh() {
 }
 
 async function openPreviewFromVideo(item: DownloadedVideoItem) {
+  playbackError.value = ''
   textPreviewContent.value = ''
   activePreview.value = {
     name: item.name,
@@ -143,9 +329,16 @@ async function openPreviewFromVideo(item: DownloadedVideoItem) {
     is_text: false,
     sibling_files: item.sibling_files,
   }
+  playerModalShowing.value = true
+  if (item.is_video) {
+    await prepareSubtitles(item.sibling_files)
+  } else {
+    revokeSubtitleTracks()
+  }
 }
 
 async function openPreviewFromFile(file: DownloadedFileEntry, siblingFiles: DownloadedFileEntry[]) {
+  playbackError.value = ''
   textPreviewContent.value = ''
   const lastSlash = file.rel_path.lastIndexOf('/')
   const dirRel = lastSlash >= 0 ? file.rel_path.slice(0, lastSlash) : ''
@@ -161,6 +354,13 @@ async function openPreviewFromFile(file: DownloadedFileEntry, siblingFiles: Down
     is_image: file.is_image,
     is_text: file.is_text,
     sibling_files: siblingFiles,
+  }
+  playerModalShowing.value = true
+
+  if (file.is_video) {
+    await prepareSubtitles(siblingFiles)
+  } else {
+    revokeSubtitleTracks()
   }
 
   if (file.is_text && !file.is_video && !file.is_audio && !file.is_image) {
@@ -178,9 +378,69 @@ async function openPreviewFromFile(file: DownloadedFileEntry, siblingFiles: Down
   }
 }
 
+function closePlayer() {
+  playerModalShowing.value = false
+  activePreview.value = null
+  playbackError.value = ''
+  revokeSubtitleTracks()
+}
+
 async function jumpToFolder(relPath: string) {
+  closePlayer()
   viewMode.value = 'folders'
   await loadDir(relPath || null)
+}
+
+function requestDeleteVideo(item: DownloadedVideoItem) {
+  deleteTarget.value = {
+    name: item.name,
+    rel_path: item.rel_path,
+    dir_rel_path: item.dir_rel_path,
+    is_dir: false,
+  }
+  deleteWholeFolder.value = false
+  deleteModalShowing.value = true
+}
+
+function requestDeleteEntry(name: string, relPath: string, isDir: boolean) {
+  deleteTarget.value = {
+    name,
+    rel_path: relPath,
+    dir_rel_path: '',
+    is_dir: isDir,
+  }
+  deleteWholeFolder.value = false
+  deleteModalShowing.value = true
+}
+
+async function confirmDelete() {
+  if (!deleteTarget.value) return
+  const targetPath =
+    !deleteTarget.value.is_dir && deleteWholeFolder.value && deleteTarget.value.dir_rel_path
+      ? deleteTarget.value.dir_rel_path
+      : deleteTarget.value.rel_path
+
+  if (
+    activePreview.value &&
+    (activePreview.value.rel_path === targetPath || activePreview.value.rel_path.startsWith(`${targetPath}/`))
+  ) {
+    closePlayer()
+  }
+
+  deleting.value = true
+  try {
+    const res = await commands.deleteDownloadedItem(targetPath)
+    if (res.status === 'error') {
+      message.error(res.error.message || res.error.err_title)
+      return
+    }
+    message.success('删除成功')
+    deleteModalShowing.value = false
+    deleteTarget.value = null
+    await refresh()
+  } finally {
+    deleting.value = false
+  }
 }
 
 function handleSearch() {
@@ -188,6 +448,45 @@ function handleSearch() {
     loadVideos()
   }
 }
+
+function handleKeydown(e: KeyboardEvent) {
+  if (!playerModalShowing.value || !activePreview.value) return
+  const tag = (e.target as HTMLElement | null)?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+  const el = activePreview.value.is_video ? videoElRef.value : audioElRef.value
+  if (!el) return
+
+  if (e.code === 'Space') {
+    e.preventDefault()
+    if (el.paused) {
+      void el.play()
+    } else {
+      el.pause()
+    }
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault()
+    el.currentTime = Math.max(0, el.currentTime - 5)
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault()
+    el.currentTime = Math.min(el.duration || el.currentTime + 5, el.currentTime + 5)
+  } else if (e.code === 'KeyF' && activePreview.value.is_video && videoElRef.value) {
+    e.preventDefault()
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+    } else {
+      void videoElRef.value.requestFullscreen()
+    }
+  }
+}
+
+watch(playerModalShowing, (showing) => {
+  if (!showing) {
+    activePreview.value = null
+    playbackError.value = ''
+    revokeSubtitleTracks()
+  }
+})
 
 watch(viewMode, (mode) => {
   if (mode === 'videos') {
@@ -218,6 +517,12 @@ watch(
 
 onMounted(() => {
   loadVideos()
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  revokeSubtitleTracks()
 })
 </script>
 
@@ -269,87 +574,6 @@ onMounted(() => {
         </template>
         刷新
       </n-button>
-    </div>
-
-    <div v-if="activePreview" class="border-b border-solid border-gray-200 bg-gray-50 p-3 flex-shrink-0">
-      <div class="flex flex-wrap items-center gap-2 mb-2">
-        <span class="font-bold text-sm truncate" :title="activePreview.name">{{ activePreview.name }}</span>
-        <n-tag size="tiny" :bordered="false">{{ formatSize(activePreview.size) }}</n-tag>
-        <span class="text-xs text-gray-500 truncate flex-1" :title="activePreview.rel_path">
-          {{ activePreview.rel_path }}
-        </span>
-
-        <n-button size="tiny" secondary @click="jumpToFolder(activePreview.dir_rel_path)">
-          <template #icon>
-            <n-icon><PhFolder /></n-icon>
-          </template>
-          所在文件夹
-        </n-button>
-        <a
-          :href="getDownloadedFileUrl(activePreview.rel_path, true)"
-          :download="activePreview.name"
-          class="no-underline">
-          <n-button size="tiny" type="primary">
-            <template #icon>
-              <n-icon><PhDownloadSimple /></n-icon>
-            </template>
-            下载到本地
-          </n-button>
-        </a>
-        <n-button size="tiny" quaternary @click="activePreview = null">
-          <template #icon>
-            <n-icon><PhX /></n-icon>
-          </template>
-          关闭
-        </n-button>
-      </div>
-
-      <div class="bg-black rounded overflow-hidden flex items-center justify-center">
-        <video
-          v-if="activePreview.is_video"
-          :key="activePreviewUrl"
-          :src="activePreviewUrl"
-          controls
-          autoplay
-          class="w-full max-h-[42vh]" />
-        <div v-else-if="activePreview.is_audio" class="w-full p-4 bg-gray-900">
-          <audio :key="activePreviewUrl" :src="activePreviewUrl" controls autoplay class="w-full" />
-        </div>
-        <img v-else-if="activePreview.is_image" :src="activePreviewUrl" class="max-h-[42vh] object-contain" alt="" />
-        <n-spin v-else-if="activePreview.is_text" :show="textPreviewLoading" class="w-full">
-          <pre
-            class="w-full max-h-[36vh] overflow-auto bg-gray-900 text-gray-100 text-xs p-3 m-0 whitespace-pre-wrap break-all"
-            >{{ textPreviewContent }}</pre
-          >
-        </n-spin>
-      </div>
-
-      <div v-if="activePreview.sibling_files.length > 1" class="mt-2 flex flex-wrap items-center gap-1.5">
-        <span class="text-xs text-gray-500">同目录文件:</span>
-        <div
-          v-for="sf in activePreview.sibling_files"
-          :key="sf.rel_path"
-          class="inline-flex items-center gap-1 rounded border border-solid px-1.5 py-0.5 text-xs"
-          :class="sf.rel_path === activePreview.rel_path ? 'border-sky-400 bg-sky-50' : 'border-gray-200 bg-white'">
-          <span
-            class="cursor-pointer hover:text-sky-600 max-w-44 truncate"
-            :title="sf.name"
-            @click="
-              sf.is_video || sf.is_audio || sf.is_image || sf.is_text
-                ? openPreviewFromFile(sf, activePreview.sibling_files)
-                : undefined
-            ">
-            {{ sf.name }}
-          </span>
-          <a
-            :href="getDownloadedFileUrl(sf.rel_path, true)"
-            :download="sf.name"
-            class="text-gray-500 hover:text-sky-600 flex items-center"
-            title="下载到本地">
-            <n-icon size="14"><PhDownloadSimple /></n-icon>
-          </a>
-        </div>
-      </div>
     </div>
 
     <div class="flex-1 overflow-auto p-3">
@@ -411,13 +635,17 @@ onMounted(() => {
                     播放
                   </n-button>
                   <a :href="getDownloadedFileUrl(item.rel_path, true)" :download="item.name" class="no-underline">
-                    <n-button size="tiny">
+                    <n-button size="tiny" title="下载到本地">
                       <template #icon>
                         <n-icon><PhDownloadSimple /></n-icon>
                       </template>
-                      下载
                     </n-button>
                   </a>
+                  <n-button size="tiny" type="error" ghost title="删除" @click="requestDeleteVideo(item)">
+                    <template #icon>
+                      <n-icon><PhTrash /></n-icon>
+                    </template>
+                  </n-button>
                 </div>
               </div>
             </div>
@@ -450,7 +678,7 @@ onMounted(() => {
             <div
               v-for="dir in filteredFolders"
               :key="dir.rel_path"
-              class="flex items-center gap-2.5 p-2 rounded-lg border border-solid border-gray-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition-colors"
+              class="flex items-center gap-2.5 p-2 rounded-lg border border-solid border-gray-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition-colors group"
               @click="loadDir(dir.rel_path)">
               <div class="w-16 h-10 rounded overflow-hidden bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img
@@ -465,6 +693,17 @@ onMounted(() => {
                 <div class="text-sm font-medium truncate" :title="dir.name">{{ dir.name }}</div>
                 <n-time class="text-xs text-gray-400" unix :time="dir.modified_ts" type="date" />
               </div>
+              <n-button
+                size="tiny"
+                type="error"
+                quaternary
+                class="opacity-70 group-hover:opacity-100"
+                title="删除文件夹"
+                @click.stop="requestDeleteEntry(dir.name, dir.rel_path, true)">
+                <template #icon>
+                  <n-icon><PhTrash /></n-icon>
+                </template>
+              </n-button>
             </div>
           </div>
 
@@ -514,10 +753,220 @@ onMounted(() => {
                   下载
                 </n-button>
               </a>
+              <n-button
+                size="tiny"
+                type="error"
+                ghost
+                title="删除文件"
+                @click="requestDeleteEntry(file.name, file.rel_path, false)">
+                <template #icon>
+                  <n-icon><PhTrash /></n-icon>
+                </template>
+              </n-button>
             </div>
           </div>
         </template>
       </n-spin>
     </div>
+
+    <n-modal v-model:show="playerModalShowing">
+      <n-dialog v-if="activePreview" :showIcon="false" style="width: 960px; max-width: 96vw" @close="closePlayer">
+        <template #header>
+          <div class="flex items-center gap-2 pr-6 min-w-0">
+            <span class="font-bold text-base truncate" :title="activePreview.name">{{ activePreview.name }}</span>
+            <n-tag size="tiny" :bordered="false" class="flex-shrink-0">{{ formatSize(activePreview.size) }}</n-tag>
+          </div>
+        </template>
+
+        <div class="flex flex-col gap-3">
+          <n-alert v-if="playbackError" type="warning" closable @close="playbackError = ''">
+            {{ playbackError }}
+          </n-alert>
+
+          <div class="bg-black rounded-lg overflow-hidden flex items-center justify-center">
+            <video
+              v-if="activePreview.is_video"
+              ref="videoElRef"
+              :key="activePreviewUrl"
+              :src="activePreviewUrl"
+              controls
+              autoplay
+              playsinline
+              preload="metadata"
+              crossorigin="anonymous"
+              class="w-full max-h-[65vh]"
+              @loadedmetadata="onMediaLoaded"
+              @ratechange="onRateChange"
+              @volumechange="onVolumeChange"
+              @ended="onMediaEnded"
+              @error="onMediaError">
+              <track
+                v-if="activeSubtitleTrack"
+                kind="subtitles"
+                :label="activeSubtitleTrack.label"
+                :src="activeSubtitleTrack.vttUrl"
+                default />
+            </video>
+            <div v-else-if="activePreview.is_audio" class="w-full p-6 bg-gray-900">
+              <audio
+                ref="audioElRef"
+                :key="activePreviewUrl"
+                :src="activePreviewUrl"
+                controls
+                autoplay
+                class="w-full"
+                @loadedmetadata="onMediaLoaded"
+                @ratechange="onRateChange"
+                @volumechange="onVolumeChange"
+                @ended="onMediaEnded"
+                @error="onMediaError" />
+            </div>
+            <img
+              v-else-if="activePreview.is_image"
+              :src="activePreviewUrl"
+              class="max-h-[65vh] object-contain"
+              alt="" />
+            <n-spin v-else-if="activePreview.is_text" :show="textPreviewLoading" class="w-full">
+              <pre
+                class="w-full max-h-[60vh] overflow-auto bg-gray-900 text-gray-100 text-xs p-3 m-0 whitespace-pre-wrap break-all"
+                >{{ textPreviewContent }}</pre
+              >
+            </n-spin>
+          </div>
+
+          <div v-if="activePreview.is_video || activePreview.is_audio" class="flex flex-wrap items-center gap-2">
+            <n-button size="tiny" :disabled="!hasPrev" @click="playPrev">
+              <template #icon>
+                <n-icon><PhSkipBack /></n-icon>
+              </template>
+              上一个
+            </n-button>
+            <n-button size="tiny" :disabled="!hasNext" @click="playNext">
+              <template #icon>
+                <n-icon><PhSkipForward /></n-icon>
+              </template>
+              下一个
+            </n-button>
+
+            <div class="flex items-center gap-1 ml-1">
+              <span class="text-xs text-gray-500">倍速:</span>
+              <n-button
+                v-for="r in playbackRates"
+                :key="r"
+                size="tiny"
+                :type="playbackRate === r ? 'primary' : 'default'"
+                :secondary="playbackRate === r"
+                @click="setPlaybackRate(r)">
+                {{ r }}x
+              </n-button>
+            </div>
+
+            <div class="flex items-center gap-1.5 ml-1">
+              <span class="text-xs text-gray-500">自动连播</span>
+              <n-switch v-model:value="autoNext" size="small" />
+            </div>
+
+            <div v-if="subtitleTracks.length > 0" class="flex items-center gap-1 ml-1">
+              <n-icon size="16" class="text-gray-500"><PhSubtitles /></n-icon>
+              <n-select
+                v-model:value="activeSubtitlePath"
+                size="tiny"
+                :options="subtitleOptions"
+                style="width: 170px" />
+            </div>
+
+            <span v-if="activePreview.is_video" class="text-xs text-gray-400 ml-auto">
+              空格暂停/播放 · ←/→ 快进退5秒 · F 全屏
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-solid border-gray-100">
+            <span class="text-xs text-gray-500 truncate flex-1" :title="activePreview.rel_path">
+              {{ activePreview.rel_path }}
+            </span>
+            <n-button size="tiny" secondary @click="jumpToFolder(activePreview.dir_rel_path)">
+              <template #icon>
+                <n-icon><PhFolder /></n-icon>
+              </template>
+              所在文件夹
+            </n-button>
+            <a
+              :href="getDownloadedFileUrl(activePreview.rel_path, true)"
+              :download="activePreview.name"
+              class="no-underline">
+              <n-button size="tiny" type="primary">
+                <template #icon>
+                  <n-icon><PhDownloadSimple /></n-icon>
+                </template>
+                下载到本地
+              </n-button>
+            </a>
+            <n-button
+              size="tiny"
+              type="error"
+              ghost
+              @click="requestDeleteEntry(activePreview.name, activePreview.rel_path, false)">
+              <template #icon>
+                <n-icon><PhTrash /></n-icon>
+              </template>
+              删除
+            </n-button>
+          </div>
+
+          <div v-if="activePreview.sibling_files.length > 1" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-gray-500">同目录文件:</span>
+            <div
+              v-for="sf in activePreview.sibling_files"
+              :key="sf.rel_path"
+              class="inline-flex items-center gap-1 rounded border border-solid px-1.5 py-0.5 text-xs"
+              :class="sf.rel_path === activePreview.rel_path ? 'border-sky-400 bg-sky-50' : 'border-gray-200 bg-white'">
+              <span
+                class="cursor-pointer hover:text-sky-600 max-w-44 truncate"
+                :title="sf.name"
+                @click="
+                  sf.is_video || sf.is_audio || sf.is_image || sf.is_text
+                    ? openPreviewFromFile(sf, activePreview.sibling_files)
+                    : undefined
+                ">
+                {{ sf.name }}
+              </span>
+              <a
+                :href="getDownloadedFileUrl(sf.rel_path, true)"
+                :download="sf.name"
+                class="text-gray-500 hover:text-sky-600 flex items-center"
+                title="下载到本地">
+                <n-icon size="14"><PhDownloadSimple /></n-icon>
+              </a>
+            </div>
+          </div>
+        </div>
+      </n-dialog>
+    </n-modal>
+
+    <n-modal v-model:show="deleteModalShowing">
+      <n-dialog
+        v-if="deleteTarget"
+        :showIcon="false"
+        title="确认删除"
+        style="width: 460px; max-width: 95vw"
+        @close="deleteModalShowing = false">
+        <div class="flex flex-col gap-3">
+          <div class="text-sm">
+            确定要永久删除服务端{{ deleteTarget.is_dir ? '文件夹' : '文件' }}
+            <span class="font-bold text-red-600 break-all">「{{ deleteTarget.name }}」</span>
+            吗？{{ deleteTarget.is_dir ? '文件夹内所有文件都将被删除，' : '' }}此操作不可恢复。
+          </div>
+
+          <n-checkbox v-if="!deleteTarget.is_dir && deleteTarget.dir_rel_path" v-model:checked="deleteWholeFolder">
+            同时删除所在剧集目录「{{ deleteTarget.dir_rel_path }}」（含弹幕、封面、NFO 等全部文件）
+          </n-checkbox>
+
+          <div class="flex justify-end gap-2 mt-2">
+            <n-button :disabled="deleting" @click="deleteModalShowing = false">取消</n-button>
+            <n-button type="error" :loading="deleting" @click="confirmDelete">确认删除</n-button>
+          </div>
+        </div>
+      </n-dialog>
+    </n-modal>
   </div>
 </template>
