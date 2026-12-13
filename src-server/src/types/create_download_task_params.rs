@@ -1,0 +1,31 @@
+use serde::{Deserialize, Serialize};
+
+use super::{bangumi_info::BangumiInfo, cheese_info::CheeseInfo, normal_info::NormalInfo};
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum CreateDownloadTaskParams {
+    Normal(CreateNormalDownloadTaskParams),
+    Bangumi(CreateBangumiDownloadTaskParams),
+    Cheese(CreateCheeseDownloadTaskParams),
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateNormalDownloadTaskParams {
+    pub info: NormalInfo,
+    pub aid_cid_pairs: Vec<(i64, Option<i64>)>,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateBangumiDownloadTaskParams {
+    pub ep_ids: Vec<i64>,
+    pub info: BangumiInfo,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CreateCheeseDownloadTaskParams {
+    pub ep_ids: Vec<i64>,
+    pub info: CheeseInfo,
+}

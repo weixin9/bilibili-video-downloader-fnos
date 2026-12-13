@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "bilibili-video-downloader.Application": {
+      "title": "哔哩哔哩视频下载器",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/bilibili-video-downloader",
+      "gatewaySocket": "app.sock",
+      "url": "/app/bilibili-video-downloader/",
+      "allUsers": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "data-share":
+    {
+        "shares":
+        [
+            {
+                "name": "bilibili-video-downloader",
+                "permission":
+                {
+                    "rw":
+                    [
+                        "bilibili-video-downloader"
+                    ]
+                }
+            }
+        ]
+    }
+}

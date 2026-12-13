@@ -1,0 +1,10 @@
+appname               = bilibili-video-downloader
+version               = 0.2.1
+display_name          = 哔哩哔哩视频下载器
+desc                  = 哔哩哔哩视频/番剧/课程/收藏夹/弹幕自托管下载器 (WebUI)
+arch                  = x86_64
+source                = thirdparty
+maintainer            = lanyeeee
+distributor           = lanyeeee
+desktop_uidir         = ui
+desktop_applaunchname = bilibili-video-downloader.Application
