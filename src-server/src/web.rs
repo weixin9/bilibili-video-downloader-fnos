@@ -553,8 +553,46 @@ async fn export_config_handler(State(app): State<AppHandle>) -> Response {
 struct EpisodeFileQuery {
     dir: String,
     name: String,
-    #[serde(default)]
-    download: bool,
+    download: Option<String>,
+}
+
+fn is_download_flag(val: Option<&str>) -> bool {
+    matches!(
+        val.map(str::trim),
+        Some("1" | "true" | "TRUE" | "True" | "yes")
+    )
+}
+
+fn percent_encode_rfc5987(input: &str) -> String {
+    use std::fmt::Write;
+    let mut out = String::with_capacity(input.len() * 3);
+    for byte in input.as_bytes() {
+        if matches!(
+            byte,
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~'
+        ) {
+            out.push(*byte as char);
+        } else {
+            let _ = write!(&mut out, "%{byte:02X}");
+        }
+    }
+    out
+}
+
+fn build_attachment_header(filename: &str) -> Option<HeaderValue> {
+    let ascii_fallback: String = filename
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let encoded = percent_encode_rfc5987(filename);
+    let value = format!("attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{encoded}");
+    HeaderValue::from_str(&value).ok()
 }
 
 async fn serve_local_file(
@@ -566,13 +604,10 @@ async fn serve_local_file(
     use tower::ServiceExt;
     match svc.oneshot(req).await {
         Ok(mut resp) => {
-            if let Some(name) = download_name {
-                let safe_name = name.replace('"', "_");
-                if let Ok(val) =
-                    HeaderValue::from_str(&format!("attachment; filename=\"{safe_name}\""))
-                {
-                    resp.headers_mut().insert(header::CONTENT_DISPOSITION, val);
-                }
+            if let Some(name) = download_name
+                && let Some(val) = build_attachment_header(&name)
+            {
+                resp.headers_mut().insert(header::CONTENT_DISPOSITION, val);
             }
             resp.into_response()
         }
@@ -589,15 +624,14 @@ async fn episode_file_handler(
         Ok(p) => p,
         Err(err) => return (StatusCode::FORBIDDEN, format!("{err}")).into_response(),
     };
-    let dl_name = query.download.then_some(query.name);
+    let dl_name = is_download_flag(query.download.as_deref()).then_some(query.name);
     serve_local_file(file_path, dl_name, req).await
 }
 
 #[derive(Deserialize)]
 struct DownloadedFileQuery {
     path: String,
-    #[serde(default)]
-    download: bool,
+    download: Option<String>,
 }
 
 async fn downloaded_file_handler(
@@ -609,7 +643,7 @@ async fn downloaded_file_handler(
         Ok(p) => p,
         Err(err) => return (StatusCode::FORBIDDEN, format!("{err}")).into_response(),
     };
-    let dl_name = query.download.then(|| {
+    let dl_name = is_download_flag(query.download.as_deref()).then(|| {
         file_path
             .file_name()
             .and_then(|n| n.to_str())

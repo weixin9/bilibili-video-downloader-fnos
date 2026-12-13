@@ -120,16 +120,20 @@ export function getEpisodeFileUrl(episodeDir: string, fileName: string, download
   const params = new URLSearchParams({
     dir: episodeDir,
     name: fileName,
-    download: download ? "1" : "0",
   });
+  if (download) {
+    params.set("download", "1");
+  }
   return `${apiUrl("episode/file")}?${params.toString()}`;
 }
 
 export function getDownloadedFileUrl(relPath: string, download = false): string {
   const params = new URLSearchParams({
     path: relPath,
-    download: download ? "1" : "0",
   });
+  if (download) {
+    params.set("download", "1");
+  }
   return `${apiUrl("downloaded/file")}?${params.toString()}`;
 }
 
