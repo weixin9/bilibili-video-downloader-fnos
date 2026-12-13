@@ -93,6 +93,56 @@ pub struct EpisodeFileInfo {
     pub is_image: bool,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct DownloadedBreadcrumb {
+    pub name: String,
+    pub rel_path: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DownloadedDirEntry {
+    pub name: String,
+    pub rel_path: String,
+    pub modified_ts: u64,
+    pub cover_rel_path: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DownloadedFileEntry {
+    pub name: String,
+    pub rel_path: String,
+    pub size: u64,
+    pub modified_ts: u64,
+    pub is_video: bool,
+    pub is_audio: bool,
+    pub is_image: bool,
+    pub is_subtitle: bool,
+    pub is_text: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DownloadedDirListing {
+    pub root_dir: String,
+    pub current_rel_path: String,
+    pub breadcrumbs: Vec<DownloadedBreadcrumb>,
+    pub dirs: Vec<DownloadedDirEntry>,
+    pub files: Vec<DownloadedFileEntry>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DownloadedVideoItem {
+    pub name: String,
+    pub title: String,
+    pub rel_path: String,
+    pub dir_rel_path: String,
+    pub size: u64,
+    pub modified_ts: u64,
+    pub cover_rel_path: Option<String>,
+    pub is_video: bool,
+    pub is_audio: bool,
+    pub sibling_files: Vec<DownloadedFileEntry>,
+}
+
 #[instrument(level = "error", skip_all)]
 pub fn get_config(app: AppHandle) -> Config {
     app.get_config().read().clone()
@@ -841,4 +891,337 @@ pub fn resolve_episode_file_path(
         return Err(eyre!("文件不存在: {}", full.display()));
     }
     Ok(full)
+}
+
+fn sanitize_rel_path(rel_path: Option<&str>) -> eyre::Result<Vec<String>> {
+    let mut parts = Vec::new();
+    let Some(raw) = rel_path.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(parts);
+    };
+    for seg in raw.split(['/', '\\']) {
+        let trimmed = seg.trim();
+        if trimmed.is_empty() || trimmed == "." {
+            continue;
+        }
+        if trimmed == ".." {
+            return Err(eyre!("非法相对路径: {raw}"));
+        }
+        parts.push(trimmed.to_string());
+    }
+    Ok(parts)
+}
+
+fn join_rel_parts(parts: &[String]) -> String {
+    parts.join("/")
+}
+
+fn file_modified_ts(meta: &std::fs::Metadata) -> u64 {
+    meta.modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_secs())
+}
+
+fn build_downloaded_file_entry(
+    path: &Path,
+    name: String,
+    rel_path: String,
+    meta: &std::fs::Metadata,
+) -> DownloadedFileEntry {
+    let ext = path
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(str::to_lowercase)
+        .unwrap_or_default();
+    let is_video = matches!(ext.as_str(), "mp4" | "mkv" | "webm" | "mov" | "flv");
+    let is_audio = matches!(ext.as_str(), "m4a" | "mp3" | "flac" | "aac" | "ogg" | "wav");
+    let is_image = matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "webp");
+    let is_subtitle = matches!(ext.as_str(), "srt" | "ass" | "vtt");
+    let is_text = matches!(
+        ext.as_str(),
+        "nfo" | "json" | "xml" | "txt" | "srt" | "ass" | "vtt" | "log"
+    );
+
+    DownloadedFileEntry {
+        name,
+        rel_path,
+        size: meta.len(),
+        modified_ts: file_modified_ts(meta),
+        is_video,
+        is_audio,
+        is_image,
+        is_subtitle,
+        is_text,
+    }
+}
+
+fn find_cover_in_dir(dir: &Path, dir_rel_parts: &[String]) -> Option<String> {
+    let entries = std::fs::read_dir(dir).ok()?;
+    let mut fallback: Option<String> = None;
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if !p.is_file() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        let lower = name.to_lowercase();
+        let is_img = lower.ends_with(".jpg")
+            || lower.ends_with(".jpeg")
+            || lower.ends_with(".png")
+            || lower.ends_with(".webp");
+        if !is_img {
+            continue;
+        }
+        let mut rel_parts = dir_rel_parts.to_vec();
+        rel_parts.push(name);
+        let rel = join_rel_parts(&rel_parts);
+        if lower.contains("poster") || lower.contains("cover") || lower.contains("fanart") {
+            return Some(rel);
+        }
+        if fallback.is_none() {
+            fallback = Some(rel);
+        }
+    }
+    fallback
+}
+
+pub fn browse_downloaded_dir(
+    app: AppHandle,
+    rel_path: Option<String>,
+) -> CommandResult<DownloadedDirListing> {
+    let download_dir = app.get_config().read().download_dir.clone();
+    let root_dir = download_dir.to_string_lossy().to_string();
+    let parts = sanitize_rel_path(rel_path.as_deref())
+        .map_err(|err| CommandError::from("浏览已下载目录失败", err))?;
+
+    let mut target = download_dir.clone();
+    for part in &parts {
+        target.push(part);
+    }
+
+    let mut breadcrumbs = vec![DownloadedBreadcrumb {
+        name: "下载根目录".to_string(),
+        rel_path: String::new(),
+    }];
+    let mut acc = Vec::new();
+    for part in &parts {
+        acc.push(part.clone());
+        breadcrumbs.push(DownloadedBreadcrumb {
+            name: part.clone(),
+            rel_path: join_rel_parts(&acc),
+        });
+    }
+
+    let current_rel_path = join_rel_parts(&parts);
+    if !target.exists() || !target.is_dir() {
+        return Ok(DownloadedDirListing {
+            root_dir,
+            current_rel_path,
+            breadcrumbs,
+            dirs: Vec::new(),
+            files: Vec::new(),
+        });
+    }
+
+    if let (Ok(canon_root), Ok(canon_target)) =
+        (std::fs::canonicalize(&download_dir), std::fs::canonicalize(&target))
+        && !canon_target.starts_with(&canon_root)
+    {
+        return Err(CommandError::from(
+            "浏览已下载目录失败",
+            eyre!("目录超出下载根目录范围"),
+        ));
+    }
+
+    let read_dir = std::fs::read_dir(&target)
+        .wrap_err(format!("读取目录`{}`失败", target.display()))
+        .map_err(|err| CommandError::from("浏览已下载目录失败", err))?;
+
+    let mut dirs = Vec::new();
+    let mut files = Vec::new();
+
+    for entry in read_dir.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        let path = entry.path();
+        let Ok(meta) = entry.metadata() else {
+            continue;
+        };
+        let mut entry_parts = parts.clone();
+        entry_parts.push(name.clone());
+        let entry_rel = join_rel_parts(&entry_parts);
+
+        if path.is_dir() {
+            let cover_rel_path = find_cover_in_dir(&path, &entry_parts);
+            dirs.push(DownloadedDirEntry {
+                name,
+                rel_path: entry_rel,
+                modified_ts: file_modified_ts(&meta),
+                cover_rel_path,
+            });
+        } else if path.is_file() {
+            files.push(build_downloaded_file_entry(&path, name, entry_rel, &meta));
+        }
+    }
+
+    dirs.sort_by(|a, b| {
+        b.modified_ts
+            .cmp(&a.modified_ts)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    files.sort_by_key(|f| f.name.to_lowercase());
+
+    Ok(DownloadedDirListing {
+        root_dir,
+        current_rel_path,
+        breadcrumbs,
+        dirs,
+        files,
+    })
+}
+
+fn collect_downloaded_videos(
+    dir: &Path,
+    rel_parts: &[String],
+    depth: usize,
+    keyword_lower: Option<&str>,
+    out: &mut Vec<DownloadedVideoItem>,
+) {
+    const MAX_DEPTH: usize = 6;
+    const MAX_ITEMS: usize = 1000;
+    if depth > MAX_DEPTH || out.len() >= MAX_ITEMS {
+        return;
+    }
+
+    let Ok(read_dir) = std::fs::read_dir(dir) else {
+        return;
+    };
+
+    let mut subdirs = Vec::new();
+    let mut files = Vec::new();
+
+    for entry in read_dir.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        let path = entry.path();
+        let Ok(meta) = entry.metadata() else {
+            continue;
+        };
+        if path.is_dir() {
+            subdirs.push((name, path));
+        } else if path.is_file() {
+            let mut file_parts = rel_parts.to_vec();
+            file_parts.push(name.clone());
+            let rel = join_rel_parts(&file_parts);
+            files.push(build_downloaded_file_entry(&path, name, rel, &meta));
+        }
+    }
+
+    if !files.is_empty() {
+        files.sort_by_key(|f| f.name.to_lowercase());
+        let cover_rel_path = files
+            .iter()
+            .find(|f| {
+                f.is_image && {
+                    let l = f.name.to_lowercase();
+                    l.contains("poster") || l.contains("cover") || l.contains("fanart")
+                }
+            })
+            .or_else(|| files.iter().find(|f| f.is_image))
+            .map(|f| f.rel_path.clone());
+
+        let dir_rel_path = join_rel_parts(rel_parts);
+        let folder_title = rel_parts
+            .last()
+            .cloned()
+            .unwrap_or_else(|| "下载根目录".to_string());
+
+        for f in &files {
+            if out.len() >= MAX_ITEMS {
+                break;
+            }
+            if !(f.is_video || f.is_audio) {
+                continue;
+            }
+            if let Some(kw) = keyword_lower {
+                let matched = f.name.to_lowercase().contains(kw)
+                    || f.rel_path.to_lowercase().contains(kw)
+                    || folder_title.to_lowercase().contains(kw);
+                if !matched {
+                    continue;
+                }
+            }
+            out.push(DownloadedVideoItem {
+                name: f.name.clone(),
+                title: folder_title.clone(),
+                rel_path: f.rel_path.clone(),
+                dir_rel_path: dir_rel_path.clone(),
+                size: f.size,
+                modified_ts: f.modified_ts,
+                cover_rel_path: cover_rel_path.clone(),
+                is_video: f.is_video,
+                is_audio: f.is_audio,
+                sibling_files: files.clone(),
+            });
+        }
+    }
+
+    for (name, path) in subdirs {
+        if out.len() >= MAX_ITEMS {
+            break;
+        }
+        let mut next_parts = rel_parts.to_vec();
+        next_parts.push(name);
+        collect_downloaded_videos(&path, &next_parts, depth + 1, keyword_lower, out);
+    }
+}
+
+pub fn list_downloaded_videos(
+    app: AppHandle,
+    keyword: Option<String>,
+) -> CommandResult<Vec<DownloadedVideoItem>> {
+    let download_dir = app.get_config().read().download_dir.clone();
+    if !download_dir.exists() || !download_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+
+    let kw = keyword
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_lowercase);
+
+    let mut items = Vec::new();
+    collect_downloaded_videos(&download_dir, &[], 0, kw.as_deref(), &mut items);
+    items.sort_by(|a, b| {
+        b.modified_ts
+            .cmp(&a.modified_ts)
+            .then_with(|| a.rel_path.to_lowercase().cmp(&b.rel_path.to_lowercase()))
+    });
+    Ok(items)
+}
+
+pub fn resolve_downloaded_file_path(app: &AppHandle, rel_path: &str) -> eyre::Result<PathBuf> {
+    let download_dir = app.get_config().read().download_dir.clone();
+    let parts = sanitize_rel_path(Some(rel_path))?;
+    if parts.is_empty() {
+        return Err(eyre!("未指定文件路径"));
+    }
+    let mut target = download_dir.clone();
+    for part in parts {
+        target.push(part);
+    }
+    if !target.is_file() {
+        return Err(eyre!("文件不存在: {}", target.display()));
+    }
+    let canon_root = std::fs::canonicalize(&download_dir)?;
+    let canon_target = std::fs::canonicalize(&target)?;
+    if !canon_target.starts_with(&canon_root) {
+        return Err(eyre!("文件超出下载根目录范围"));
+    }
+    Ok(canon_target)
 }

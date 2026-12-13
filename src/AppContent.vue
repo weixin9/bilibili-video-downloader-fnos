@@ -12,6 +12,7 @@ import {
   PhHeart,
   PhDownload,
   PhPlayCircle,
+  PhFilmStrip,
 } from '@phosphor-icons/vue'
 import AboutDialog from './dialogs/AboutDialog.vue'
 import TitleBar from './components/TitleBar.vue'
@@ -20,12 +21,13 @@ import SearchPane from './panes/SearchPane/SearchPane.vue'
 import FavPane from './panes/FavPane/FavPane.vue'
 import WatchLaterPane from './panes/WatchLaterPane/WatchLaterPane.vue'
 import DownloadPane from './panes/DownloadPane/DownloadPane.vue'
+import LibraryPane from './panes/LibraryPane/LibraryPane.vue'
 import { searchPaneRefKey, navDownloadButtonRefKey } from './injection_keys.ts'
 import BangumiFollowPane from './panes/BangumiFollow/BangumiFollowPane.vue'
 import HistoryPane from './panes/HistoryPane/HistoryPane.vue'
 import { NBadge, NButton, NIcon, NTooltip } from 'naive-ui'
 
-export type CurrentNavName = 'search' | 'fav' | 'history' | 'bangumi_follow' | 'watch_later' | 'download'
+export type CurrentNavName = 'search' | 'fav' | 'history' | 'bangumi_follow' | 'watch_later' | 'download' | 'library'
 
 const store = useStore()
 
@@ -123,6 +125,18 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
         </n-tooltip>
 
         <n-tooltip placement="right" trigger="hover" :show-arrow="false">
+          已下载内容
+          <template #trigger>
+            <div
+              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              @click="store.currentNavName = 'library'"
+              :class="{ 'text-sky-5': store.currentNavName === 'library' }">
+              <PhFilmStrip :weight="store.currentNavName === 'library' ? 'fill' : 'regular'" size="28" />
+            </div>
+          </template>
+        </n-tooltip>
+
+        <n-tooltip placement="right" trigger="hover" :show-arrow="false">
           配置
           <template #trigger>
             <n-button text class="mt-auto p-1" @click="settingsDialogShowing = true">
@@ -173,6 +187,9 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
         </transition>
         <transition name="fade">
           <DownloadPane class="absolute inset-0" v-show="store.currentNavName === 'download'" />
+        </transition>
+        <transition name="fade">
+          <LibraryPane class="absolute inset-0" v-show="store.currentNavName === 'library'" />
         </transition>
       </div>
     </div>

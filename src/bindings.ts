@@ -48,6 +48,51 @@ export type EpisodeFileInfo = {
   is_image: boolean;
 };
 
+export type DownloadedBreadcrumb = {
+  name: string;
+  rel_path: string;
+};
+
+export type DownloadedDirEntry = {
+  name: string;
+  rel_path: string;
+  modified_ts: number;
+  cover_rel_path: string | null;
+};
+
+export type DownloadedFileEntry = {
+  name: string;
+  rel_path: string;
+  size: number;
+  modified_ts: number;
+  is_video: boolean;
+  is_audio: boolean;
+  is_image: boolean;
+  is_subtitle: boolean;
+  is_text: boolean;
+};
+
+export type DownloadedDirListing = {
+  root_dir: string;
+  current_rel_path: string;
+  breadcrumbs: DownloadedBreadcrumb[];
+  dirs: DownloadedDirEntry[];
+  files: DownloadedFileEntry[];
+};
+
+export type DownloadedVideoItem = {
+  name: string;
+  title: string;
+  rel_path: string;
+  dir_rel_path: string;
+  size: number;
+  modified_ts: number;
+  cover_rel_path: string | null;
+  is_video: boolean;
+  is_audio: boolean;
+  sibling_files: DownloadedFileEntry[];
+};
+
 export function getAppBasePath(): string {
   const pathname = window.location.pathname || "/";
   if (pathname.endsWith("/")) {
@@ -78,6 +123,14 @@ export function getEpisodeFileUrl(episodeDir: string, fileName: string, download
     download: download ? "1" : "0",
   });
   return `${apiUrl("episode/file")}?${params.toString()}`;
+}
+
+export function getDownloadedFileUrl(relPath: string, download = false): string {
+  const params = new URLSearchParams({
+    path: relPath,
+    download: download ? "1" : "0",
+  });
+  return `${apiUrl("downloaded/file")}?${params.toString()}`;
 }
 
 export function getLogDownloadUrl(name: string): string {
@@ -248,6 +301,12 @@ export const commands = {
   },
   async listEpisodeFiles(episodeDir: string): Promise<Result<EpisodeFileInfo[], CommandError>> {
     return await rpcResult("list_episode_files", { episodeDir });
+  },
+  async browseDownloadedDir(relPath: string | null): Promise<Result<DownloadedDirListing, CommandError>> {
+    return await rpcResult("browse_downloaded_dir", { relPath });
+  },
+  async listDownloadedVideos(keyword: string | null): Promise<Result<DownloadedVideoItem[], CommandError>> {
+    return await rpcResult("list_downloaded_videos", { keyword });
   },
 };
 

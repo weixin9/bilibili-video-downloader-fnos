@@ -81,6 +81,7 @@ pub fn build_app(
         .route("/api/logs/download", get(download_log_handler))
         .route("/api/config/export", get(export_config_handler))
         .route("/api/episode/file", get(episode_file_handler))
+        .route("/api/downloaded/file", get(downloaded_file_handler))
         .route("/api/health", get(|| async { "ok" }))
         .with_state(app);
 
@@ -251,6 +252,15 @@ struct CreateServerDirArgs {
 #[serde(rename_all = "camelCase")]
 struct ListEpisodeFilesArgs {
     episode_dir: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct BrowseDownloadedDirArgs {
+    rel_path: Option<String>,
+}
+#[derive(Deserialize)]
+struct ListDownloadedVideosArgs {
+    keyword: Option<String>,
 }
 
 #[allow(clippy::too_many_lines)]
@@ -427,6 +437,14 @@ async fn cmd_handler(
             Ok(args) => into_envelope_response(commands::list_episode_files(app, args.episode_dir)),
             Err(resp) => resp,
         },
+        "browse_downloaded_dir" => match parse_args::<BrowseDownloadedDirArgs>(&body) {
+            Ok(args) => into_envelope_response(commands::browse_downloaded_dir(app, args.rel_path)),
+            Err(resp) => resp,
+        },
+        "list_downloaded_videos" => match parse_args::<ListDownloadedVideosArgs>(&body) {
+            Ok(args) => into_envelope_response(commands::list_downloaded_videos(app, args.keyword)),
+            Err(resp) => resp,
+        },
         _ => (StatusCode::NOT_FOUND, format!("Unknown command: {name}")).into_response(),
     }
 }
@@ -539,22 +557,17 @@ struct EpisodeFileQuery {
     download: bool,
 }
 
-async fn episode_file_handler(
-    State(app): State<AppHandle>,
-    Query(query): Query<EpisodeFileQuery>,
+async fn serve_local_file(
+    file_path: PathBuf,
+    download_name: Option<String>,
     req: Request,
 ) -> Response {
-    let file_path = match commands::resolve_episode_file_path(&app, &query.dir, &query.name) {
-        Ok(p) => p,
-        Err(err) => return (StatusCode::FORBIDDEN, format!("{err}")).into_response(),
-    };
-
     let svc = ServeFile::new(&file_path);
     use tower::ServiceExt;
     match svc.oneshot(req).await {
         Ok(mut resp) => {
-            if query.download {
-                let safe_name = query.name.replace('"', "_");
+            if let Some(name) = download_name {
+                let safe_name = name.replace('"', "_");
                 if let Ok(val) =
                     HeaderValue::from_str(&format!("attachment; filename=\"{safe_name}\""))
                 {
@@ -565,4 +578,43 @@ async fn episode_file_handler(
         }
         Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{err}")).into_response(),
     }
+}
+
+async fn episode_file_handler(
+    State(app): State<AppHandle>,
+    Query(query): Query<EpisodeFileQuery>,
+    req: Request,
+) -> Response {
+    let file_path = match commands::resolve_episode_file_path(&app, &query.dir, &query.name) {
+        Ok(p) => p,
+        Err(err) => return (StatusCode::FORBIDDEN, format!("{err}")).into_response(),
+    };
+    let dl_name = query.download.then_some(query.name);
+    serve_local_file(file_path, dl_name, req).await
+}
+
+#[derive(Deserialize)]
+struct DownloadedFileQuery {
+    path: String,
+    #[serde(default)]
+    download: bool,
+}
+
+async fn downloaded_file_handler(
+    State(app): State<AppHandle>,
+    Query(query): Query<DownloadedFileQuery>,
+    req: Request,
+) -> Response {
+    let file_path = match commands::resolve_downloaded_file_path(&app, &query.path) {
+        Ok(p) => p,
+        Err(err) => return (StatusCode::FORBIDDEN, format!("{err}")).into_response(),
+    };
+    let dl_name = query.download.then(|| {
+        file_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("download")
+            .to_string()
+    });
+    serve_local_file(file_path, dl_name, req).await
 }
