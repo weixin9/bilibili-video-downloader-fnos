@@ -8,12 +8,17 @@ on:
 
 jobs:
   build-fpk:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     permissions:
       contents: write
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev curl
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
