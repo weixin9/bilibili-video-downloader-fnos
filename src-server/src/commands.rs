@@ -17,6 +17,7 @@ use crate::{
     extensions::AppHandleExt,
     fav_watcher::{self, FavWatchCheckResult, FavWatchStatus},
     logger,
+    watch_later_watcher::{self, WatchLaterWatchCheckResult, WatchLaterWatchStatus},
     types::{
         available_media_formats::AvailableMediaFormats,
         bangumi_follow_info::BangumiFollowInfo,
@@ -156,7 +157,15 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
 
     let enable_file_logger = config.enable_file_logger;
     let fav_watch_enabled = config.auto_download_fav_enabled;
-    let (proxy_changed, file_logger_changed, fav_watch_turned_on, fav_watch_changed) = {
+    let wl_watch_enabled = config.auto_download_watch_later_enabled;
+    let (
+        proxy_changed,
+        file_logger_changed,
+        fav_watch_turned_on,
+        fav_watch_changed,
+        wl_watch_turned_on,
+        wl_watch_changed,
+    ) = {
         let current_config = config_state.read();
         (
             current_config.proxy_mode != config.proxy_mode
@@ -169,6 +178,11 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
                     != config.auto_download_fav_interval_sec
                 || current_config.auto_download_fav_folder_ids
                     != config.auto_download_fav_folder_ids
+                || current_config.sessdata != config.sessdata,
+            !current_config.auto_download_watch_later_enabled && wl_watch_enabled,
+            current_config.auto_download_watch_later_enabled != wl_watch_enabled
+                || current_config.auto_download_watch_later_interval_sec
+                    != config.auto_download_watch_later_interval_sec
                 || current_config.sessdata != config.sessdata,
         )
     };
@@ -202,6 +216,14 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
     if fav_watch_changed {
         app.fav_watch_status.lock().enabled = fav_watch_enabled;
         app.fav_watch_notify.notify_one();
+    }
+
+    if wl_watch_turned_on {
+        watch_later_watcher::reset_baseline(&app);
+    }
+    if wl_watch_changed {
+        app.watch_later_status.lock().enabled = wl_watch_enabled;
+        app.watch_later_notify.notify_one();
     }
 
     Ok(())
@@ -1296,4 +1318,16 @@ pub async fn trigger_fav_watch_check(app: AppHandle) -> CommandResult<FavWatchCh
     fav_watcher::run_check_once(&app)
         .await
         .map_err(|err| CommandError::from("检查新增收藏失败", err))
+}
+
+pub fn get_watch_later_watch_status(app: AppHandle) -> WatchLaterWatchStatus {
+    app.watch_later_status.lock().clone()
+}
+
+pub async fn trigger_watch_later_watch_check(
+    app: AppHandle,
+) -> CommandResult<WatchLaterWatchCheckResult> {
+    watch_later_watcher::run_check_once(&app)
+        .await
+        .map_err(|err| CommandError::from("检查新增稍后再看失败", err))
 }

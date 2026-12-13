@@ -40,6 +40,11 @@ watch(
       store.userInfo = undefined
       return
     }
+    // 先确保 SESSDATA 已持久化到服务端配置，再更新 userInfo 触发各板块拉取账号数据
+    const saveResult = await commands.saveConfig(store.config)
+    if (saveResult.status === 'error') {
+      console.error(saveResult.error)
+    }
     store.userInfo = result.data
     message.success('获取用户信息成功')
     showing.value = false

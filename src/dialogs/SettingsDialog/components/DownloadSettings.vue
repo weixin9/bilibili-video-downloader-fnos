@@ -162,6 +162,22 @@ const favWatchIntervalOptions = [
           :options="favWatchIntervalOptions"
           style="width: 115px" />
       </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <n-tooltip placement="top" trigger="hover">
+          <div>开启后仅会自动下载后续新加入「稍后再看」的视频/番剧，不会下载历史旧列表</div>
+          <template #trigger>
+            <n-checkbox class="w-fit" v-model:checked="store.config.auto_download_watch_later_enabled">
+              新增稍后再看自动下载到 NAS
+            </n-checkbox>
+          </template>
+        </n-tooltip>
+        <n-select
+          v-if="store.config.auto_download_watch_later_enabled"
+          v-model:value="store.config.auto_download_watch_later_interval_sec"
+          size="tiny"
+          :options="favWatchIntervalOptions"
+          style="width: 115px" />
+      </div>
     </div>
   </div>
 </template>

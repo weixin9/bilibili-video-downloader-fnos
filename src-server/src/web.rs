@@ -458,6 +458,12 @@ async fn cmd_handler(
         "trigger_fav_watch_check" => {
             into_envelope_response(commands::trigger_fav_watch_check(app).await)
         }
+        "get_watch_later_watch_status" => {
+            Json(commands::get_watch_later_watch_status(app)).into_response()
+        }
+        "trigger_watch_later_watch_check" => {
+            into_envelope_response(commands::trigger_watch_later_watch_check(app).await)
+        }
         _ => (StatusCode::NOT_FOUND, format!("Unknown command: {name}")).into_response(),
     }
 }

@@ -110,6 +110,22 @@ export type FavWatchCheckResult = {
   titles: string[];
 };
 
+export type WatchLaterWatchStatus = {
+  enabled: boolean;
+  running: boolean;
+  last_check_ts: number | null;
+  last_error: string | null;
+  last_added_count: number;
+  total_auto_downloaded: number;
+  initialized: boolean;
+};
+
+export type WatchLaterWatchCheckResult = {
+  added_count: number;
+  initialized: boolean;
+  titles: string[];
+};
+
 export function getAppBasePath(): string {
   const pathname = window.location.pathname || "/";
   if (pathname.endsWith("/")) {
@@ -338,6 +354,12 @@ export const commands = {
   async triggerFavWatchCheck(): Promise<Result<FavWatchCheckResult, CommandError>> {
     return await rpcResult("trigger_fav_watch_check");
   },
+  async getWatchLaterWatchStatus(): Promise<WatchLaterWatchStatus> {
+    return await rpcRaw("get_watch_later_watch_status");
+  },
+  async triggerWatchLaterWatchCheck(): Promise<Result<WatchLaterWatchCheckResult, CommandError>> {
+    return await rpcResult("trigger_watch_later_watch_check");
+  },
 };
 
 type EventCallback<T> = (event: { payload: T }) => void;
@@ -504,7 +526,7 @@ export type CntInfo = { collect: number; play: number; thumb_up: number; share: 
 export type CntInfoInMedia = { collect: number; play: number; danmaku: number; vt: number; play_switch: number; reply: number; view_text_1: string }
 export type CodecType = "Unknown" | "Audio" | "AVC" | "HEVC" | "AV1"
 export type CommandError = { err_title: string; message: string }
-export type Config = { download_dir: string; enable_file_logger: boolean; sessdata: string; video_quality_priority: VideoQuality[]; codec_type_priority: CodecType[]; audio_quality_priority: AudioQuality[]; download_video: boolean; download_audio: boolean; auto_merge: boolean; embed_chapter: boolean; embed_skip: boolean; download_xml_danmaku: boolean; download_ass_danmaku: boolean; download_json_danmaku: boolean; download_subtitle: boolean; download_cover: boolean; download_nfo: boolean; download_json: boolean; dir_fmt: string; dir_fmt_for_part: string; time_fmt: string; proxy_mode: ProxyMode; proxy_host: string; proxy_port: number; task_concurrency: number; task_download_interval_sec: number; chunk_concurrency: number; chunk_download_interval_sec: number; danmaku_config: CanvasConfig; file_exist_action: FileExistAction; auto_start_download_task: boolean; auto_download_fav_enabled: boolean; auto_download_fav_interval_sec: number; auto_download_fav_folder_ids: number[] }
+export type Config = { download_dir: string; enable_file_logger: boolean; sessdata: string; video_quality_priority: VideoQuality[]; codec_type_priority: CodecType[]; audio_quality_priority: AudioQuality[]; download_video: boolean; download_audio: boolean; auto_merge: boolean; embed_chapter: boolean; embed_skip: boolean; download_xml_danmaku: boolean; download_ass_danmaku: boolean; download_json_danmaku: boolean; download_subtitle: boolean; download_cover: boolean; download_nfo: boolean; download_json: boolean; dir_fmt: string; dir_fmt_for_part: string; time_fmt: string; proxy_mode: ProxyMode; proxy_host: string; proxy_port: number; task_concurrency: number; task_download_interval_sec: number; chunk_concurrency: number; chunk_download_interval_sec: number; danmaku_config: CanvasConfig; file_exist_action: FileExistAction; auto_start_download_task: boolean; auto_download_fav_enabled: boolean; auto_download_fav_interval_sec: number; auto_download_fav_folder_ids: number[]; auto_download_watch_later_enabled: boolean; auto_download_watch_later_interval_sec: number }
 export type Consulting = { consulting_flag: boolean; consulting_url: string }
 export type ContentAttr = { text: string; bg_color: string; bg_color_night: string; img: string; multi_img: MultiImg }
 export type ContentList = { bold: boolean; content: string; number: string }

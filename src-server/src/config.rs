@@ -47,6 +47,8 @@ pub struct Config {
     pub auto_download_fav_enabled: bool,
     pub auto_download_fav_interval_sec: u64,
     pub auto_download_fav_folder_ids: Vec<i64>,
+    pub auto_download_watch_later_enabled: bool,
+    pub auto_download_watch_later_interval_sec: u64,
 }
 
 impl Config {
@@ -159,6 +161,8 @@ impl Config {
             auto_download_fav_enabled: false,
             auto_download_fav_interval_sec: 300,
             auto_download_fav_folder_ids: Vec::new(),
+            auto_download_watch_later_enabled: false,
+            auto_download_watch_later_interval_sec: 300,
         }
     }
 }

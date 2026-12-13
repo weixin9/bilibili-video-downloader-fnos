@@ -14,6 +14,7 @@ use crate::{
     events::ServerEvent,
     fav_watcher::FavWatchStatus,
     plugin::plugin_manager::PluginManager,
+    watch_later_watcher::WatchLaterWatchStatus,
 };
 
 pub type AppHandle = Arc<AppContext>;
@@ -31,6 +32,9 @@ pub struct AppContext {
     pub fav_watch_notify: Arc<Notify>,
     pub fav_watch_lock: tokio::sync::Mutex<()>,
     pub fav_watch_status: Mutex<FavWatchStatus>,
+    pub watch_later_notify: Arc<Notify>,
+    pub watch_later_lock: tokio::sync::Mutex<()>,
+    pub watch_later_status: Mutex<WatchLaterWatchStatus>,
     recent_logs: Mutex<VecDeque<String>>,
 }
 
@@ -51,6 +55,9 @@ impl AppContext {
             fav_watch_notify: Arc::new(Notify::new()),
             fav_watch_lock: tokio::sync::Mutex::new(()),
             fav_watch_status: Mutex::new(FavWatchStatus::default()),
+            watch_later_notify: Arc::new(Notify::new()),
+            watch_later_lock: tokio::sync::Mutex::new(()),
+            watch_later_status: Mutex::new(WatchLaterWatchStatus::default()),
             recent_logs: Mutex::new(VecDeque::with_capacity(MAX_RECENT_LOGS)),
         }))
     }

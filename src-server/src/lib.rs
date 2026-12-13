@@ -13,6 +13,7 @@ mod logger;
 mod plugin;
 mod types;
 mod utils;
+mod watch_later_watcher;
 mod web;
 mod wbi;
 #[allow(warnings)]
@@ -151,6 +152,7 @@ pub fn init_app(data_dir: PathBuf) -> eyre::Result<AppHandle> {
     }
 
     fav_watcher::spawn(app.clone());
+    watch_later_watcher::spawn(app.clone());
 
     Ok(app)
 }
