@@ -3,8 +3,8 @@ import { BangumiFollowInfo, commands, EpInBangumiFollow } from '../../../binding
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useStore } from '../../../store.ts'
 import BangumiFollowCard from './BangumiFollowCard.vue'
-import { useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
+import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { SelectionArea } from '@viselect/vue'
 import { NButton, NDropdown, NPagination, NSelect, SelectOption } from 'naive-ui'
 
 const store = useStore()
@@ -44,11 +44,7 @@ const bangumiFollowCardRefsMap = computed<Map<number, InstanceType<typeof Bangum
   return map
 })
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.bangumi-follow-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.bangumi-follow-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -173,7 +169,7 @@ function useBangumiFollowCard(
     <div
       class="bangumi-follow-panel-selection-container flex flex-col flex-1 px-2 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <BangumiFollowCard
           v-for="ep in bangumiFollowInfo.list"
@@ -191,7 +187,7 @@ function useBangumiFollowCard(
           :handle-context-menu="handleContextMenu" />
       </div>
     </div>
-    <div class="flex gap-2 m-2 box-border">
+    <div class="flex flex-wrap items-center gap-2 m-2 box-border">
       <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getBangumiFollowInfo($event)" />
       <n-select
         class="w-20"

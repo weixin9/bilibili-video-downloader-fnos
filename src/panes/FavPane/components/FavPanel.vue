@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { commands, FavFolders, Folder, FavInfo, FavWatchStatus, MediaInFav } from '../../../bindings.ts'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
-import { useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { SelectionArea } from '@viselect/vue'
+import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import {
   NButton,
   NCheckbox,
@@ -138,11 +138,7 @@ const favCardRefsMap = computed<Map<number, InstanceType<typeof FavCard>>>(() =>
   return map
 })
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.fav-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.fav-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -295,7 +291,7 @@ function useFavCard(
     </div>
 
     <div class="fav-panel-selection-container flex flex-col flex-1 px-2 overflow-auto" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="media in favInfo.medias" :key="media.id">
           <FavCard
@@ -329,9 +325,9 @@ function useFavCard(
       </div>
     </div>
 
-    <div class="flex gap-2 m-2 box-border">
+    <div class="flex flex-wrap items-center gap-2 m-2 box-border">
       <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getFav($event)" />
-      <n-select class="w-40%" size="small" v-model:value="selectedMediaListId" :options="selectOptions" />
+      <n-select class="w-40% min-w-36" size="small" v-model:value="selectedMediaListId" :options="selectOptions" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>
 

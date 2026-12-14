@@ -147,10 +147,10 @@ function handleModifyClick() {
     :class="selectedIds.has(p.task_id) ? 'selected shadow-md' : 'hover:bg-gray-1'"
     @contextmenu="handleProgressContextMenu"
     @dblclick="handleProgressDoubleClick">
-    <div class="flex">
-      <div class="relative">
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="relative shrink-0">
         <img
-          class="w-224px h-140px rounded-lg object-cover lazyload"
+          class="w-full sm:w-224px h-44 sm:h-140px rounded-lg object-cover lazyload"
           :data-src="`${ensureHttps(p.cover_task.url)}@672w_378h_1c.webp`"
           :key="p.cover_task.url"
           alt=""
@@ -243,7 +243,7 @@ function handleModifyClick() {
         </div>
       </div>
     </div>
-    <div class="flex mt-2 gap-2">
+    <div class="flex flex-wrap items-center mt-2 gap-2">
       <UpInfoBadge
         class="w-40"
         v-if="p.up_name !== null && p.up_avatar !== null && p.up_uid !== null"
@@ -251,7 +251,7 @@ function handleModifyClick() {
         :up-avatar="p.up_avatar"
         :up-uid="p.up_uid" />
 
-      <div v-if="p.state !== 'Completed'" :class="[colorClass, 'flex items-center w-100']">
+      <div v-if="p.state !== 'Completed'" :class="[colorClass, 'flex items-center flex-1 min-w-44 sm:w-100']">
         <n-icon :size="22">
           <PhCloudArrowDown v-if="p.state === 'Downloading'" />
           <PhClock v-else-if="p.state === 'Pending'" />

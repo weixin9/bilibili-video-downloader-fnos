@@ -60,3 +60,17 @@ const themeOverrides: GlobalThemeOverrides = {
     </n-dialog-provider>
   </n-config-provider>
 </template>
+
+<style>
+html,
+body {
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pc-selection-hint {
+    display: none;
+  }
+}
+</style>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { commands, MediaInWatchLater, WatchLaterInfo, WatchLaterWatchStatus } from '../../../bindings.ts'
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
+import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { SelectionArea } from '@viselect/vue'
 import { searchPaneRefKey } from '../../../injection_keys.ts'
 import { useStore } from '../../../store.ts'
 import WatchLaterCard from './WatchLaterCard.vue'
@@ -92,11 +92,7 @@ const watchLaterCardRefsMap = computed<Map<number, InstanceType<typeof WatchLate
   return map
 })
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.watch-later-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.watch-later-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -252,7 +248,7 @@ function useWatchLaterCard(
     <div
       class="watch-later-panel-selection-container flex flex-col flex-1 px-2 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="media in watchLaterInfo.list" :key="media.aid">
           <WatchLaterCard
@@ -278,7 +274,7 @@ function useWatchLaterCard(
       </div>
     </div>
 
-    <div class="flex gap-2 m-2 box-border">
+    <div class="flex flex-wrap items-center gap-2 m-2 box-border">
       <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getWatchLaterInfo($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>

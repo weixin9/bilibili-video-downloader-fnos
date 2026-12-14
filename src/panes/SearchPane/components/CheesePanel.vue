@@ -1,9 +1,9 @@
 <script setup lang="tsx">
 import { CheeseSearchResult, commands } from '../../../bindings.ts'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
+import { SelectionArea } from '@viselect/vue'
 import { ref, nextTick, watch, computed, useTemplateRef } from 'vue'
 import CollectionCard from './CollectionCard.vue'
-import { useEpisodeCard, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { createSelectionOptions, useEpisodeCard, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import EpisodeCard, { EpisodeInfo } from './EpisodeCard.vue'
 import { NButton, NCollapseTransition, NDropdown } from 'naive-ui'
 
@@ -13,11 +13,7 @@ const props = defineProps<{
 
 const collectionCardShowing = ref<boolean>(false)
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.cheese-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.cheese-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -144,7 +140,7 @@ async function downloadCheckedEpisodes() {
     <div
       class="cheese-panel-selection-container flex flex-col flex-1 px-2 pt-0 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <EpisodeCard
           ref="episodeCardRefs"

@@ -48,7 +48,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
 
     <div v-if="store.config !== undefined" class="h-full w-full flex overflow-hidden select-none">
       <div
-        class="flex flex-col px-1 box-border border-r-solid border-r-1 border-r-[#DADADA] bg-[#F9F9F9] flex-shrink-0">
+        class="flex flex-col px-1 box-border border-r-solid border-r-1 border-r-[#DADADA] bg-[#F9F9F9] flex-shrink-0 overflow-y-auto">
         <n-tooltip placement="right" trigger="hover" :show-arrow="false">
           搜索
           <template #trigger>

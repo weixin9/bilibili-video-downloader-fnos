@@ -1,7 +1,7 @@
 import { DropdownOption, NIcon } from 'naive-ui'
 import { ref, nextTick, render, h } from 'vue'
 import { PhChecks, PhCheck, PhX } from '@phosphor-icons/vue'
-import { SelectionEvent } from '@viselect/vue'
+import { PartialSelectionOptions, SelectionEvent } from '@viselect/vue'
 import TaskToQueueAnimation from './components/TaskToQueueAnimation.vue'
 import { EpisodeInfo } from './panes/SearchPane/components/EpisodeCard.vue'
 import { AudioQuality, CodecType, VideoQuality } from './bindings'
@@ -83,6 +83,28 @@ export function extractMediaListId(url: string): number | undefined {
     if (!isNaN(mediaListId)) {
       return mediaListId
     }
+  }
+}
+
+export function isTouchPrimaryDevice(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia('(hover: none) and (pointer: coarse)').matches
+}
+
+export function createSelectionOptions(boundaries: string): PartialSelectionOptions {
+  return {
+    selectables: '.selectable',
+    features: {
+      deselectOnBlur: true,
+      // 禁用 @viselect 的触摸框选，避免手机端滑动页面时触发框选导致无法上下滚动；PC 端鼠标框选保留
+      touch: false,
+      singleTap: {
+        allow: !isTouchPrimaryDevice(),
+      },
+    },
+    boundaries,
   }
 }
 

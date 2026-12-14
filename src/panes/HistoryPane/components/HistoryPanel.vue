@@ -3,8 +3,8 @@ import { commands, DeviceType, HistoryDetail, HistoryInfo } from '../../../bindi
 import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import { searchPaneRefKey } from '../../../injection_keys.ts'
 import HistoryCard from './HistoryCard.vue'
-import { useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
+import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { SelectionArea } from '@viselect/vue'
 import FloatLabelInput from '../../../components/FloatLabelInput.vue'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import {
@@ -124,11 +124,7 @@ const historyCardRefsMap = computed<Map<number, InstanceType<typeof HistoryCard>
   return map
 })
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.history-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.history-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -310,7 +306,7 @@ function useFavCard(
 
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div class="history-panel-selection-container flex flex-col flex-1 px-2 overflow-auto" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="historyDetail in historyInfo.list" :key="historyDetail.kid">
           <HistoryCard
@@ -348,7 +344,7 @@ function useFavCard(
       </div>
     </div>
 
-    <div class="flex gap-2 m-2 box-border">
+    <div class="flex flex-wrap items-center gap-2 m-2 box-border">
       <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getHistory($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>

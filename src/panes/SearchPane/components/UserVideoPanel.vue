@@ -2,8 +2,8 @@
 import { commands, GetUserVideoInfoParams, UserVideoSearchResult } from '../../../bindings.ts'
 import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import EpisodeCard, { EpisodeInfo } from './EpisodeCard.vue'
-import { useEpisodeCard, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
-import { PartialSelectionOptions, SelectionArea } from '@viselect/vue'
+import { createSelectionOptions, useEpisodeCard, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
+import { SelectionArea } from '@viselect/vue'
 import { searchPaneRefKey } from '../../../injection_keys.ts'
 import { NButton, NDropdown, NPagination } from 'naive-ui'
 
@@ -18,11 +18,7 @@ const pageCount = computed<number>(() => {
   return Math.ceil(count / ps)
 })
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.user-video-panel-selection-container',
-}
+const selectionOptions = createSelectionOptions('.user-video-panel-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -134,7 +130,7 @@ async function getUserVideoInfo(page: number) {
     <div
       class="user-video-panel-selection-container flex flex-col flex-1 px-2 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <EpisodeCard
           ref="episodeCardRefs"
@@ -153,7 +149,7 @@ async function getUserVideoInfo(page: number) {
       </div>
     </div>
 
-    <div class="flex gap-2 m-2 box-border">
+    <div class="flex flex-wrap items-center gap-2 m-2 box-border">
       <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getUserVideoInfo($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>

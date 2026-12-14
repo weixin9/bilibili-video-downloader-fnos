@@ -1,6 +1,7 @@
 <script setup lang="tsx">
 import { ref, watchEffect, computed, nextTick, DeepReadonly, watch, useTemplateRef } from 'vue'
-import { PartialSelectionOptions, SelectionArea, SelectionEvent } from '@viselect/vue'
+import { SelectionArea, SelectionEvent } from '@viselect/vue'
+import { createSelectionOptions } from '../../../utils.tsx'
 import { commands } from '../../../bindings.ts'
 import { DropdownOption, NDropdown, NIcon } from 'naive-ui'
 import { PhChecks, PhTrash, PhArrowClockwise } from '@phosphor-icons/vue'
@@ -10,11 +11,7 @@ import { ProgressData } from '../DownloadPane.vue'
 
 const store = useStore()
 
-const selectionOptions: PartialSelectionOptions = {
-  selectables: '.selectable',
-  features: { deselectOnBlur: true },
-  boundaries: '.completed-progresses-selection-container',
-}
+const selectionOptions = createSelectionOptions('.completed-progresses-selection-container')
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const selectedIds = ref<Set<string>>(new Set())
 const { dropdownX, dropdownY, dropdownShowing, dropdownOptions, showDropdown } = useDropdown()
@@ -159,7 +156,7 @@ defineExpose({
   <div class="h-full flex flex-col overflow-auto">
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div class="completed-progresses-selection-container h-full flex flex-col px-2" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
 
       <DownloadProgress
         v-for="[taskId, p] in currentPageProgresses"
