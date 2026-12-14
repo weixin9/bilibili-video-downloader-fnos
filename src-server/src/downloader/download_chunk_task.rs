@@ -122,7 +122,6 @@ impl DownloadChunkTask {
                 self.download_task
                     .app
                     .get_download_manager()
-                    
                     .media_chunk_sem
                     .acquire()
                     .await?,

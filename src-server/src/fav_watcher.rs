@@ -141,7 +141,10 @@ pub async fn run_check_once(app: &AppHandle) -> eyre::Result<FavWatchCheckResult
 
     let (sessdata, folder_filter) = {
         let cfg = app.get_config().read();
-        (cfg.sessdata.clone(), cfg.auto_download_fav_folder_ids.clone())
+        (
+            cfg.sessdata.clone(),
+            cfg.auto_download_fav_folder_ids.clone(),
+        )
     };
 
     if sessdata.trim().is_empty() {
@@ -308,12 +311,7 @@ async fn perform_check(
 
             if folder_state.known_keys.len() > 5000 {
                 // 避免 known_keys 无限增长，仅保留近期基线后的部分
-                let keep = folder_state
-                    .known_keys
-                    .iter()
-                    .take(2000)
-                    .cloned()
-                    .collect();
+                let keep = folder_state.known_keys.iter().take(2000).cloned().collect();
                 folder_state.known_keys = keep;
                 state_dirty = true;
             }

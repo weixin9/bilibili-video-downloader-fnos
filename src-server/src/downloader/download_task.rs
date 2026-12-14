@@ -1,8 +1,8 @@
 use std::{sync::Arc, time::Duration};
 
+use crate::app_context::AppHandle;
 use eyre::WrapErr;
 use parking_lot::RwLock;
-use crate::app_context::AppHandle;
 use tokio::{
     sync::{SemaphorePermit, watch},
     time::sleep,
@@ -339,7 +339,6 @@ impl DownloadTask {
             None => match self
                 .app
                 .get_download_manager()
-                
                 .task_sem
                 .acquire()
                 .await

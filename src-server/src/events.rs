@@ -2,9 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     app_context::AppHandle,
-    downloader::{
-        download_progress::DownloadProgress, download_task_state::DownloadTaskState,
-    },
+    downloader::{download_progress::DownloadProgress, download_task_state::DownloadTaskState},
     types::plugin_info::PluginInfo,
 };
 

@@ -14,8 +14,8 @@ mod plugin;
 mod types;
 mod utils;
 mod watch_later_watcher;
-mod web;
 mod wbi;
+mod web;
 #[allow(warnings)]
 mod protobuf {
     include!("./bilibili.community.service.dm.v1.rs");

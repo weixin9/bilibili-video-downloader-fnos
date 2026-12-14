@@ -29,13 +29,10 @@ use crate::{
         create_download_task_params::CreateDownloadTaskParams,
         get_available_media_formats_params::GetAvailableMediaFormatsParams,
         get_bangumi_follow_info_params::GetBangumiFollowInfoParams,
-        get_bangumi_info_params::GetBangumiInfoParams,
-        get_fav_info_params::GetFavInfoParams,
-        get_history_info_params::GetHistoryInfoParams,
-        get_normal_info_params::GetNormalInfoParams,
+        get_bangumi_info_params::GetBangumiInfoParams, get_fav_info_params::GetFavInfoParams,
+        get_history_info_params::GetHistoryInfoParams, get_normal_info_params::GetNormalInfoParams,
         get_user_video_info_params::GetUserVideoInfoParams,
-        restart_download_task_params::RestartDownloadTaskParams,
-        search_params::SearchParams,
+        restart_download_task_params::RestartDownloadTaskParams, search_params::SearchParams,
     },
 };
 
@@ -451,7 +448,9 @@ async fn cmd_handler(
             Err(resp) => resp,
         },
         "delete_downloaded_item" => match parse_args::<DeleteDownloadedItemArgs>(&body) {
-            Ok(args) => into_envelope_response(commands::delete_downloaded_item(app, args.rel_path)),
+            Ok(args) => {
+                into_envelope_response(commands::delete_downloaded_item(app, args.rel_path))
+            }
             Err(resp) => resp,
         },
         "get_fav_watch_status" => Json(commands::get_fav_watch_status(app)).into_response(),
@@ -468,10 +467,7 @@ async fn cmd_handler(
     }
 }
 
-async fn upload_plugin_handler(
-    State(app): State<AppHandle>,
-    mut multipart: Multipart,
-) -> Response {
+async fn upload_plugin_handler(State(app): State<AppHandle>, mut multipart: Multipart) -> Response {
     let plugins_dir = app.data_dir.join("plugins");
     if let Err(err) = std::fs::create_dir_all(&plugins_dir) {
         return into_envelope_response::<()>(Err(CommandError::from("创建插件目录失败", err)));
@@ -505,10 +501,7 @@ async fn upload_plugin_handler(
 
         let target_path = plugins_dir.join(&sanitized);
         if let Err(err) = std::fs::write(&target_path, &bytes) {
-            return into_envelope_response::<()>(Err(CommandError::from(
-                "写入插件文件失败",
-                err,
-            )));
+            return into_envelope_response::<()>(Err(CommandError::from("写入插件文件失败", err)));
         }
 
         let res = commands::add_plugin(app, target_path.to_string_lossy().to_string());

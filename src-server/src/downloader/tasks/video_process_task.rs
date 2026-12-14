@@ -1,8 +1,8 @@
 use std::{path::PathBuf, sync::Arc};
 
+use crate::app_context::AppHandle;
 use eyre::{WrapErr, eyre};
 use serde::{Deserialize, Serialize};
-use crate::app_context::AppHandle;
 use tracing::instrument;
 
 use crate::{

@@ -1,5 +1,5 @@
-use eyre::{OptionExt, WrapErr};
 use crate::app_context::AppHandle;
+use eyre::{OptionExt, WrapErr};
 use tracing::instrument;
 
 use crate::{

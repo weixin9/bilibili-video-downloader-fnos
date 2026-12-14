@@ -8,12 +8,8 @@ use parking_lot::{Mutex, RwLock};
 use tokio::sync::{Notify, broadcast};
 
 use crate::{
-    bili_client::BiliClient,
-    config::Config,
-    downloader::download_manager::DownloadManager,
-    events::ServerEvent,
-    fav_watcher::FavWatchStatus,
-    plugin::plugin_manager::PluginManager,
+    bili_client::BiliClient, config::Config, downloader::download_manager::DownloadManager,
+    events::ServerEvent, fav_watcher::FavWatchStatus, plugin::plugin_manager::PluginManager,
     watch_later_watcher::WatchLaterWatchStatus,
 };
 

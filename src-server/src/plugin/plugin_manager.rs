@@ -3,9 +3,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::app_context::AppHandle;
 use eyre::eyre;
 use parking_lot::RwLock;
-use crate::app_context::AppHandle;
 use tracing::instrument;
 
 use crate::{

@@ -1,8 +1,8 @@
 use std::sync::OnceLock;
 
+use crate::app_context::AppHandle;
 use bilibili_video_downloader_plugin_api::v1::{HostApiV1, HostConfigV1};
 use eyre::WrapErr;
-use crate::app_context::AppHandle;
 
 use crate::{config::Config, extensions::AppHandleExt};
 

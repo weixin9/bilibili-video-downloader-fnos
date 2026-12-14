@@ -17,7 +17,6 @@ use crate::{
     extensions::AppHandleExt,
     fav_watcher::{self, FavWatchCheckResult, FavWatchStatus},
     logger,
-    watch_later_watcher::{self, WatchLaterWatchCheckResult, WatchLaterWatchStatus},
     types::{
         available_media_formats::AvailableMediaFormats,
         bangumi_follow_info::BangumiFollowInfo,
@@ -50,6 +49,7 @@ use crate::{
         user_video_info::UserVideoInfo,
         watch_later_info::WatchLaterInfo,
     },
+    watch_later_watcher::{self, WatchLaterWatchCheckResult, WatchLaterWatchStatus},
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -591,14 +591,14 @@ pub fn open_log_file(app: AppHandle, path: &str) -> CommandResult<Vec<LogMetadat
 }
 
 pub fn list_log_files(app: AppHandle) -> CommandResult<Vec<LogFileInfo>> {
-    let logs_dir = logger::logs_dir(&app)
-        .map_err(|err| CommandError::from("获取日志目录失败", err))?;
+    let logs_dir =
+        logger::logs_dir(&app).map_err(|err| CommandError::from("获取日志目录失败", err))?;
     if !logs_dir.exists() {
         return Ok(Vec::new());
     }
     let mut files = Vec::new();
-    let entries = std::fs::read_dir(&logs_dir)
-        .map_err(|err| CommandError::from("读取日志目录失败", err))?;
+    let entries =
+        std::fs::read_dir(&logs_dir).map_err(|err| CommandError::from("读取日志目录失败", err))?;
     for entry in entries.flatten() {
         let path = entry.path();
         if !path.is_file() {
@@ -619,7 +619,11 @@ pub fn list_log_files(app: AppHandle) -> CommandResult<Vec<LogFileInfo>> {
             modified_ts,
         });
     }
-    files.sort_by(|a, b| b.modified_ts.cmp(&a.modified_ts).then_with(|| b.name.cmp(&a.name)));
+    files.sort_by(|a, b| {
+        b.modified_ts
+            .cmp(&a.modified_ts)
+            .then_with(|| b.name.cmp(&a.name))
+    });
     Ok(files)
 }
 
@@ -809,11 +813,7 @@ pub fn list_server_dirs(app: AppHandle, path: Option<String>) -> CommandResult<S
     })
 }
 
-pub fn create_server_dir(
-    _app: AppHandle,
-    parent: String,
-    name: String,
-) -> CommandResult<String> {
+pub fn create_server_dir(_app: AppHandle, parent: String, name: String) -> CommandResult<String> {
     let trimmed = name.trim();
     if trimmed.is_empty()
         || trimmed.contains('/')
@@ -874,8 +874,8 @@ pub fn list_episode_files(
     }
 
     let mut files = Vec::new();
-    let entries = std::fs::read_dir(&dir)
-        .map_err(|err| CommandError::from("读取剧集目录失败", err))?;
+    let entries =
+        std::fs::read_dir(&dir).map_err(|err| CommandError::from("读取剧集目录失败", err))?;
 
     for entry in entries.flatten() {
         let path = entry.path();
@@ -921,7 +921,8 @@ pub fn resolve_episode_file_path(
         return Err(eyre!("目录不在允许的下载范围内"));
     }
     let rel = Path::new(file_name);
-    if rel.components().count() != 1 || !matches!(rel.components().next(), Some(Component::Normal(_)))
+    if rel.components().count() != 1
+        || !matches!(rel.components().next(), Some(Component::Normal(_)))
     {
         return Err(eyre!("非法文件名: {file_name}"));
     }
@@ -961,12 +962,7 @@ fn file_modified_ts(meta: &std::fs::Metadata) -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-fn build_downloaded_file_entry(
-    path: &Path,
-    name: String,
-    rel_path: String,
-    meta: &std::fs::Metadata,
-) -> DownloadedFileEntry {
+fn classify_path_ext(path: &Path) -> (bool, bool, bool, bool, bool) {
     let ext = path
         .extension()
         .and_then(|s| s.to_str())
@@ -980,6 +976,16 @@ fn build_downloaded_file_entry(
         ext.as_str(),
         "nfo" | "json" | "xml" | "txt" | "srt" | "ass" | "vtt" | "log"
     );
+    (is_video, is_audio, is_image, is_subtitle, is_text)
+}
+
+fn build_downloaded_file_entry(
+    path: &Path,
+    name: String,
+    rel_path: String,
+    meta: &std::fs::Metadata,
+) -> DownloadedFileEntry {
+    let (is_video, is_audio, is_image, is_subtitle, is_text) = classify_path_ext(path);
 
     DownloadedFileEntry {
         name,
@@ -994,34 +1000,62 @@ fn build_downloaded_file_entry(
     }
 }
 
+fn file_stem_lower(name: &str) -> Option<String> {
+    Path::new(name)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .map(str::to_lowercase)
+}
+
+fn is_cover_keyword_name(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    lower.contains("poster") || lower.contains("cover") || lower.contains("fanart")
+}
+
+/// 优先选用与视频/音频同名的图片作为封面，找不到同名图片时再回退到 poster/cover/fanart 或目录内首张图片
+fn pick_cover_rel_path(
+    image_candidates: &[(String, String)],
+    preferred_stems: &[String],
+) -> Option<String> {
+    for stem in preferred_stems {
+        if let Some((_, rel)) = image_candidates
+            .iter()
+            .find(|(img_name, _)| file_stem_lower(img_name).as_deref() == Some(stem.as_str()))
+        {
+            return Some(rel.clone());
+        }
+    }
+    image_candidates
+        .iter()
+        .find(|(img_name, _)| is_cover_keyword_name(img_name))
+        .or_else(|| image_candidates.first())
+        .map(|(_, rel)| rel.clone())
+}
+
 fn find_cover_in_dir(dir: &Path, dir_rel_parts: &[String]) -> Option<String> {
     let entries = std::fs::read_dir(dir).ok()?;
-    let mut fallback: Option<String> = None;
+    let mut media_stems: Vec<String> = Vec::new();
+    let mut image_candidates: Vec<(String, String)> = Vec::new();
     for entry in entries.flatten() {
         let p = entry.path();
         if !p.is_file() {
             continue;
         }
         let name = entry.file_name().to_string_lossy().to_string();
-        let lower = name.to_lowercase();
-        let is_img = lower.ends_with(".jpg")
-            || lower.ends_with(".jpeg")
-            || lower.ends_with(".png")
-            || lower.ends_with(".webp");
-        if !is_img {
-            continue;
-        }
-        let mut rel_parts = dir_rel_parts.to_vec();
-        rel_parts.push(name);
-        let rel = join_rel_parts(&rel_parts);
-        if lower.contains("poster") || lower.contains("cover") || lower.contains("fanart") {
-            return Some(rel);
-        }
-        if fallback.is_none() {
-            fallback = Some(rel);
+        let (is_video, is_audio, is_image, _, _) = classify_path_ext(&p);
+        if is_video || is_audio {
+            if let Some(stem) = file_stem_lower(&name) {
+                media_stems.push(stem);
+            }
+        } else if is_image {
+            let mut rel_parts = dir_rel_parts.to_vec();
+            rel_parts.push(name.clone());
+            image_candidates.push((name, join_rel_parts(&rel_parts)));
         }
     }
-    fallback
+    media_stems.sort();
+    image_candidates.sort_by_key(|a| a.0.to_lowercase());
+    pick_cover_rel_path(&image_candidates, &media_stems)
 }
 
 pub fn browse_downloaded_dir(
@@ -1062,9 +1096,10 @@ pub fn browse_downloaded_dir(
         });
     }
 
-    if let (Ok(canon_root), Ok(canon_target)) =
-        (std::fs::canonicalize(&download_dir), std::fs::canonicalize(&target))
-        && !canon_target.starts_with(&canon_root)
+    if let (Ok(canon_root), Ok(canon_target)) = (
+        std::fs::canonicalize(&download_dir),
+        std::fs::canonicalize(&target),
+    ) && !canon_target.starts_with(&canon_root)
     {
         return Err(CommandError::from(
             "浏览已下载目录失败",
@@ -1162,16 +1197,11 @@ fn collect_downloaded_videos(
 
     if !files.is_empty() {
         files.sort_by_key(|f| f.name.to_lowercase());
-        let cover_rel_path = files
+        let image_candidates: Vec<(String, String)> = files
             .iter()
-            .find(|f| {
-                f.is_image && {
-                    let l = f.name.to_lowercase();
-                    l.contains("poster") || l.contains("cover") || l.contains("fanart")
-                }
-            })
-            .or_else(|| files.iter().find(|f| f.is_image))
-            .map(|f| f.rel_path.clone());
+            .filter(|f| f.is_image)
+            .map(|f| (f.name.clone(), f.rel_path.clone()))
+            .collect();
 
         let dir_rel_path = join_rel_parts(rel_parts);
         let folder_title = rel_parts
@@ -1194,6 +1224,8 @@ fn collect_downloaded_videos(
                     continue;
                 }
             }
+            let preferred_stems: Vec<String> = file_stem_lower(&f.name).into_iter().collect();
+            let cover_rel_path = pick_cover_rel_path(&image_candidates, &preferred_stems);
             out.push(DownloadedVideoItem {
                 name: f.name.clone(),
                 title: folder_title.clone(),
@@ -1201,7 +1233,7 @@ fn collect_downloaded_videos(
                 dir_rel_path: dir_rel_path.clone(),
                 size: f.size,
                 modified_ts: f.modified_ts,
-                cover_rel_path: cover_rel_path.clone(),
+                cover_rel_path,
                 is_video: f.is_video,
                 is_audio: f.is_audio,
                 sibling_files: files.clone(),
@@ -1330,4 +1362,91 @@ pub async fn trigger_watch_later_watch_check(
     watch_later_watcher::run_check_once(&app)
         .await
         .map_err(|err| CommandError::from("检查新增稍后再看失败", err))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prefers_matching_video_stem_over_poster() {
+        let images = vec![
+            ("fanart.jpg".to_string(), "ep1/fanart.jpg".to_string()),
+            ("poster.jpg".to_string(), "ep1/poster.jpg".to_string()),
+            (
+                "第1话 标题.jpg".to_string(),
+                "ep1/第1话 标题.jpg".to_string(),
+            ),
+        ];
+        let stems = vec!["第1话 标题".to_string()];
+        assert_eq!(
+            pick_cover_rel_path(&images, &stems).as_deref(),
+            Some("ep1/第1话 标题.jpg")
+        );
+    }
+
+    #[test]
+    fn falls_back_to_poster_when_no_matching_stem() {
+        let images = vec![
+            ("other.png".to_string(), "ep1/other.png".to_string()),
+            ("poster.jpg".to_string(), "ep1/poster.jpg".to_string()),
+        ];
+        let stems = vec!["第2话".to_string()];
+        assert_eq!(
+            pick_cover_rel_path(&images, &stems).as_deref(),
+            Some("ep1/poster.jpg")
+        );
+    }
+
+    #[test]
+    fn find_cover_in_dir_prefers_same_name_video_cover() {
+        let unique = format!(
+            "bili_dl_cover_test_{}",
+            std::time::SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("time")
+                .as_nanos()
+        );
+        let dir = std::env::temp_dir().join(unique);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        std::fs::write(dir.join("poster.jpg"), b"poster").expect("write poster");
+        std::fs::write(dir.join("video_01.mp4"), b"video").expect("write video");
+        std::fs::write(dir.join("video_01.webp"), b"cover").expect("write cover");
+
+        let cover = find_cover_in_dir(&dir, &["season".to_string()]);
+        assert_eq!(cover.as_deref(), Some("season/video_01.webp"));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn collect_downloaded_videos_matches_each_video_to_its_own_cover() {
+        let unique = format!(
+            "bili_dl_videos_test_{}",
+            std::time::SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("time")
+                .as_nanos()
+        );
+        let dir = std::env::temp_dir().join(unique);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        std::fs::write(dir.join("poster.jpg"), b"poster").expect("write poster");
+        std::fs::write(dir.join("ep1.mp4"), b"v1").expect("write ep1");
+        std::fs::write(dir.join("ep1.jpg"), b"c1").expect("write c1");
+        std::fs::write(dir.join("ep2.mp4"), b"v2").expect("write ep2");
+        std::fs::write(dir.join("ep2.png"), b"c2").expect("write c2");
+        std::fs::write(dir.join("ep3.mp4"), b"v3").expect("write ep3");
+
+        let mut out = Vec::new();
+        collect_downloaded_videos(&dir, &["season".to_string()], 0, None, &mut out);
+        assert_eq!(out.len(), 3);
+        assert_eq!(out[0].name, "ep1.mp4");
+        assert_eq!(out[0].cover_rel_path.as_deref(), Some("season/ep1.jpg"));
+        assert_eq!(out[1].name, "ep2.mp4");
+        assert_eq!(out[1].cover_rel_path.as_deref(), Some("season/ep2.png"));
+        assert_eq!(out[2].name, "ep3.mp4");
+        assert_eq!(out[2].cover_rel_path.as_deref(), Some("season/poster.jpg"));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
