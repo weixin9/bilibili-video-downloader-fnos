@@ -86,22 +86,15 @@ export function extractMediaListId(url: string): number | undefined {
   }
 }
 
-export function isTouchPrimaryDevice(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia('(hover: none) and (pointer: coarse)').matches
-}
-
 export function createSelectionOptions(boundaries: string): PartialSelectionOptions {
   return {
     selectables: '.selectable',
     features: {
       deselectOnBlur: true,
-      // 禁用 @viselect 的触摸框选，避免手机端滑动页面时触发框选导致无法上下滚动；PC 端鼠标框选保留
+      // 禁用 @viselect 的触摸框选，避免手机端滑动页面时触发框选导致无法上下滚动；PC 端鼠标框选与单击选择/取消均保留
       touch: false,
       singleTap: {
-        allow: !isTouchPrimaryDevice(),
+        allow: true,
       },
     },
     boundaries,
