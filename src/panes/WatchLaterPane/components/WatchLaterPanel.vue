@@ -3,6 +3,7 @@ import { commands, MediaInWatchLater, WatchLaterInfo, WatchLaterWatchStatus } fr
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import { SelectionArea } from '@viselect/vue'
+import { useIsMobile } from '../../../composables/useIsMobile.ts'
 import { searchPaneRefKey } from '../../../injection_keys.ts'
 import { useStore } from '../../../store.ts'
 import WatchLaterCard from './WatchLaterCard.vue'
@@ -93,6 +94,7 @@ const watchLaterCardRefsMap = computed<Map<number, InstanceType<typeof WatchLate
 })
 
 const selectionOptions = createSelectionOptions('.watch-later-panel-selection-container')
+const isMobile = useIsMobile()
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -275,7 +277,11 @@ function useWatchLaterCard(
     </div>
 
     <div class="flex flex-wrap items-center gap-2 m-2 box-border">
-      <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getWatchLaterInfo($event)" />
+      <n-pagination
+        :simple="isMobile"
+        :page-count="pageCount"
+        :page="currentPage"
+        @update:page="getWatchLaterInfo($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>
 

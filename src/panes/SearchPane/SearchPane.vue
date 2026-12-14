@@ -337,7 +337,7 @@ defineExpose({ search })
         clearable
         @keydown.enter="search(searchInput.trim(), searchTypeSelected)" />
       <n-select
-        class="w-15%"
+        class="w-15% max-md:w-24"
         v-model:value="searchTypeSelected"
         :options="searchTypeOptions"
         :show-checkmark="false"
@@ -346,7 +346,7 @@ defineExpose({ search })
         :loading="searching"
         type="primary"
         size="small"
-        class="w-10%"
+        class="w-10% max-md:w-12"
         @click="search(searchInput.trim(), searchTypeSelected)">
         <template #icon>
           <n-icon size="22">

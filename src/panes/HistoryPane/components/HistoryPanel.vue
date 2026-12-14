@@ -5,6 +5,7 @@ import { searchPaneRefKey } from '../../../injection_keys.ts'
 import HistoryCard from './HistoryCard.vue'
 import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import { SelectionArea } from '@viselect/vue'
+import { useIsMobile } from '../../../composables/useIsMobile.ts'
 import FloatLabelInput from '../../../components/FloatLabelInput.vue'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import {
@@ -21,6 +22,8 @@ import {
 } from 'naive-ui'
 
 const historyInfo = defineModel<HistoryInfo>('historyInfo', { required: true })
+
+const isMobile = useIsMobile()
 
 const searchPaneRef = inject(searchPaneRefKey)
 
@@ -255,10 +258,10 @@ function useFavCard(
         @keydown.enter="getHistory(1)" />
       <n-popover trigger="click" :show-arrow="false">
         <template #trigger>
-          <n-select class="w-20%" :show="false" default-value="更多筛选" size="small" />
+          <n-select class="w-20% max-md:w-28" :show="false" default-value="更多筛选" size="small" />
         </template>
-        <div class="w-155">
-          <n-tabs class="w-111.5" type="segment" size="small" v-model:value="durationTabName">
+        <div class="w-155 max-md:w-[calc(100vw-32px)]">
+          <n-tabs class="w-111.5 max-md:w-full" type="segment" size="small" v-model:value="durationTabName">
             <n-tab name="all">全部时长</n-tab>
             <n-tab name="<10">10分钟以下</n-tab>
             <n-tab name="10-30">10-30分钟</n-tab>
@@ -276,7 +279,7 @@ function useFavCard(
               <n-tab name="today">今天</n-tab>
               <n-tab name="yesterday">昨天</n-tab>
               <n-tab name="week">近一周</n-tab>
-              <n-tab class="cursor-default!" name="date-picker">
+              <n-tab class="cursor-default! max-md:hidden" name="date-picker">
                 <n-date-picker
                   size="small"
                   class="ml-auto w-63.5 px-1"
@@ -286,7 +289,15 @@ function useFavCard(
               </n-tab>
             </n-tabs>
           </div>
-          <n-tabs class="w-111.5" type="segment" size="small" v-model:value="selectedDeviceType">
+          <n-date-picker
+            v-if="isMobile"
+            size="small"
+            class="w-full my-2"
+            v-model:value="datePickerRange"
+            type="daterange"
+            placeholder="自定义日期范围"
+            @confirm="handleTimePickerConfirm" />
+          <n-tabs class="w-111.5 max-md:w-full" type="segment" size="small" v-model:value="selectedDeviceType">
             <n-tab name="All">全部设备</n-tab>
             <n-tab name="PC">PC</n-tab>
             <n-tab name="Mobile">手机</n-tab>
@@ -295,7 +306,7 @@ function useFavCard(
           </n-tabs>
         </div>
       </n-popover>
-      <n-button :loading="searching" type="primary" size="small" class="w-10%" @click="getHistory(1)">
+      <n-button :loading="searching" type="primary" size="small" class="w-10% max-md:w-12" @click="getHistory(1)">
         <template #icon>
           <n-icon size="22">
             <PhMagnifyingGlass weight="bold" />
@@ -345,7 +356,7 @@ function useFavCard(
     </div>
 
     <div class="flex flex-wrap items-center gap-2 m-2 box-border">
-      <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getHistory($event)" />
+      <n-pagination :simple="isMobile" :page-count="pageCount" :page="currentPage" @update:page="getHistory($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>
 

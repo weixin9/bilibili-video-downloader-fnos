@@ -18,13 +18,13 @@ const favWatchIntervalOptions = [
 
 <template>
   <div v-if="store.config !== undefined" class="flex flex-col gap-row-1">
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">主要内容</span>
       <n-checkbox class="w-22" v-model:checked="store.config.download_video">下载视频</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="store.config.download_audio">下载音频</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">视频处理</span>
       <n-tooltip placement="top" trigger="hover">
         <div>自动合并音频和视频</div>
@@ -48,20 +48,20 @@ const favWatchIntervalOptions = [
       </n-tooltip>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">下载弹幕</span>
       <n-checkbox class="w-22" v-model:checked="store.config.download_xml_danmaku">xml弹幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="store.config.download_ass_danmaku">ass弹幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="store.config.download_json_danmaku">json弹幕</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">其他内容</span>
       <n-checkbox class="w-22" v-model:checked="store.config.download_subtitle">下载字幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="store.config.download_cover">下载封面</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">元数据</span>
       <n-tooltip placement="top" trigger="hover">
         <div>还会顺便下载poster和fanart(如果有的话)</div>

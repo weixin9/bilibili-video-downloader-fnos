@@ -5,6 +5,7 @@ import { useStore } from '../../../store.ts'
 import BangumiFollowCard from './BangumiFollowCard.vue'
 import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import { SelectionArea } from '@viselect/vue'
+import { useIsMobile } from '../../../composables/useIsMobile.ts'
 import { NButton, NDropdown, NPagination, NSelect, SelectOption } from 'naive-ui'
 
 const store = useStore()
@@ -45,6 +46,7 @@ const bangumiFollowCardRefsMap = computed<Map<number, InstanceType<typeof Bangum
 })
 
 const selectionOptions = createSelectionOptions('.bangumi-follow-panel-selection-container')
+const isMobile = useIsMobile()
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -188,7 +190,11 @@ function useBangumiFollowCard(
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2 m-2 box-border">
-      <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getBangumiFollowInfo($event)" />
+      <n-pagination
+        :simple="isMobile"
+        :page-count="pageCount"
+        :page="currentPage"
+        @update:page="getBangumiFollowInfo($event)" />
       <n-select
         class="w-20"
         v-model:value="selectedType"

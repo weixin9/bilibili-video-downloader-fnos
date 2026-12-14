@@ -139,13 +139,13 @@ function toVideoFormatSelectValue(videoQuality: VideoQuality, codecType: CodecTy
 
 <template>
   <div class="flex flex-col gap-row-1">
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">主要内容</span>
       <n-checkbox class="w-22" v-model:checked="progressData.video_task.selected">下载视频</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="progressData.audio_task.selected">下载音频</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">视频处理</span>
       <n-tooltip placement="top" trigger="hover">
         <div>自动合并音频和视频</div>
@@ -175,20 +175,20 @@ function toVideoFormatSelectValue(videoQuality: VideoQuality, codecType: CodecTy
       </n-tooltip>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">下载弹幕</span>
       <n-checkbox class="w-22" v-model:checked="progressData.danmaku_task.xml_selected">xml弹幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="progressData.danmaku_task.ass_selected">ass弹幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="progressData.danmaku_task.json_selected">json弹幕</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">其他内容</span>
       <n-checkbox class="w-22" v-model:checked="progressData.subtitle_task.selected">下载字幕</n-checkbox>
       <n-checkbox class="w-22" v-model:checked="progressData.cover_task.selected">下载封面</n-checkbox>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 max-md:flex-wrap">
       <span class="w-15 font-bold">元数据</span>
       <n-tooltip placement="top" trigger="hover">
         <div>还会顺便下载poster和fanart(如果有的话)</div>

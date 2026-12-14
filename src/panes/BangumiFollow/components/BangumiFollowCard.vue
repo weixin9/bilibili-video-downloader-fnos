@@ -50,20 +50,23 @@ defineExpose({ playDownloadAnimation, ep: props.ep })
 </script>
 
 <template>
-  <div class="flex flex-col w-200px relative p-3 rounded-lg" ref="rootDivRef" @contextmenu="handleContextMenu(ep)">
+  <div
+    class="flex flex-col w-200px relative p-3 rounded-lg max-md:w-full max-md:p-2"
+    ref="rootDivRef"
+    @contextmenu="handleContextMenu(ep)">
     <SimpleCheckbox
-      class="absolute top-5 left-5 z-1 backdrop-blur-2"
+      class="absolute top-5 left-5 z-1 backdrop-blur-2 max-md:top-3 max-md:left-3"
       size="small"
       :checked="checkboxChecked(ep)"
       :on-click="() => handleCheckboxClick(ep)" />
     <div class="flex">
       <img
-        class="w-90px h-120px rounded-lg object-cover lazyload"
+        class="w-90px h-120px rounded-lg object-cover lazyload shrink-0 max-md:w-100px max-md:h-133px"
         :data-src="`${ensureHttps(ep.cover)}@308w_410h_1c.webp`"
         :key="ep.cover"
         alt=""
         draggable="false" />
-      <div class="flex flex-col ml-1">
+      <div class="flex flex-col ml-1 min-w-0 max-md:ml-3 max-md:flex-1">
         <span class="line-clamp-2" :title="ep.title">{{ ep.title }}</span>
         <span class="text-gray mt-auto">{{ ep.season_type_name }} · {{ ep.areas[0].name }}</span>
         <span class="text-gray">{{ ep.new_ep.index_show }}</span>

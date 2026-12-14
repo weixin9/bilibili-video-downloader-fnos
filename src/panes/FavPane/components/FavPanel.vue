@@ -2,6 +2,7 @@
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { commands, FavFolders, Folder, FavInfo, FavWatchStatus, MediaInFav } from '../../../bindings.ts'
 import { SelectionArea } from '@viselect/vue'
+import { useIsMobile } from '../../../composables/useIsMobile.ts'
 import { createSelectionOptions, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import {
   NButton,
@@ -139,6 +140,7 @@ const favCardRefsMap = computed<Map<number, InstanceType<typeof FavCard>>>(() =>
 })
 
 const selectionOptions = createSelectionOptions('.fav-panel-selection-container')
+const isMobile = useIsMobile()
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -326,7 +328,7 @@ function useFavCard(
     </div>
 
     <div class="flex flex-wrap items-center gap-2 m-2 box-border">
-      <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getFav($event)" />
+      <n-pagination :simple="isMobile" :page-count="pageCount" :page="currentPage" @update:page="getFav($event)" />
       <n-select class="w-40% min-w-36" size="small" v-model:value="selectedMediaListId" :options="selectOptions" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>

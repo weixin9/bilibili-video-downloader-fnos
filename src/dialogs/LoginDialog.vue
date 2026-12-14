@@ -5,6 +5,9 @@ import { NDialog, NModal, NQrCode, NTabPane, NTabs, useMessage } from 'naive-ui'
 import { useStore } from '../store.ts'
 import icon from '../assets/app-icon.png'
 import FloatLabelInput from '../components/FloatLabelInput.vue'
+import { useIsMobile } from '../composables/useIsMobile.ts'
+
+const isMobile = useIsMobile()
 
 const store = useStore()
 
@@ -120,12 +123,12 @@ function handleQrcodeStatus() {
                 v-if="qrcodeData !== undefined"
                 class="mx-auto my-4"
                 error-correction-level="H"
-                :size="360"
+                :size="isMobile ? 220 : 360"
                 :value="qrcodeData.url"
                 :icon-src="icon"
                 icon-background-color="transparent"
-                :icon-size="96" />
-              <div v-else class="w-90 h-90 mx-auto my-4 p-3" />
+                :icon-size="isMobile ? 56 : 96" />
+              <div v-else class="w-90 h-90 max-md:w-60 max-md:h-60 mx-auto my-4 p-3" />
             </div>
           </n-tab-pane>
         </n-tabs>

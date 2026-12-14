@@ -74,57 +74,63 @@ defineExpose({ playDownloadAnimation, media: props.media })
 
 <template>
   <div
-    class="flex flex-col w-200px relative p-3 rounded-lg"
+    class="flex flex-col w-200px relative p-3 rounded-lg max-md:flex-row max-md:w-full max-md:gap-3 max-md:p-2"
     @contextmenu="handleContextMenu?.(media)"
     :title="media.redirect_url !== null ? '下载请点击左下角放大镜按钮' : undefined"
     ref="rootDivRef">
-    <SimpleCheckbox
-      v-if="media.redirect_url === null && handleCheckboxClick !== undefined && checkboxChecked !== undefined"
-      class="absolute top-6 left-6 z-1 backdrop-blur-2"
-      :checked="checkboxChecked(media)"
-      :on-click="() => handleCheckboxClick?.(media)" />
-    <div v-if="media.redirect_url !== null" class="absolute top-6 right-6 z-1 bg-[#ff6699] text-white px-1 rounded">
-      番剧
-    </div>
-    <img
-      class="w-200px h-125px rounded-lg object-cover lazyload"
-      :data-src="`${ensureHttps(media.pic)}@672w_378h_1c.webp`"
-      :key="media.pic"
-      alt=""
-      draggable="false" />
-
-    <div class="w-full flex flex-col h-45px mt-2">
-      <span class="line-clamp-2" :title="media.title">{{ media.title }}</span>
-    </div>
-
-    <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
-      <a
-        class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
-        :href="`https://space.bilibili.com/${media.owner.mid}`"
-        target="_blank"
-        draggable="false">
-        <div class="truncate text-ellipsis" :title="media.owner.name">{{ media.owner.name }}</div>
-      </a>
-      <span class="ml-auto flex-shrink-0" title="发布时间">
-        <n-time unix type="date" :time="media.pubdate" />
-      </span>
+    <div class="contents max-md:block max-md:relative max-md:shrink-0 max-md:w-36 max-md:h-90px">
+      <SimpleCheckbox
+        v-if="media.redirect_url === null && handleCheckboxClick !== undefined && checkboxChecked !== undefined"
+        class="absolute top-6 left-6 z-1 backdrop-blur-2 max-md:top-1 max-md:left-1"
+        :checked="checkboxChecked(media)"
+        :on-click="() => handleCheckboxClick?.(media)" />
+      <div
+        v-if="media.redirect_url !== null"
+        class="absolute top-6 right-6 z-1 bg-[#ff6699] text-white px-1 rounded max-md:top-1 max-md:right-1 max-md:text-xs">
+        番剧
+      </div>
+      <img
+        class="w-200px h-125px rounded-lg object-cover lazyload max-md:w-36 max-md:h-90px"
+        :data-src="`${ensureHttps(media.pic)}@672w_378h_1c.webp`"
+        :key="media.pic"
+        alt=""
+        draggable="false" />
     </div>
 
-    <div class="flex gap-1 items-center">
-      <IconButton title="在浏览器中打开" :href="openInBrowserHref">
-        <PhGoogleChromeLogo :size="24" />
-      </IconButton>
-      <IconButton v-if="search !== undefined" title="在下载器内搜索" @click="searchInSearchPane">
-        <PhMagnifyingGlass :size="24" />
-      </IconButton>
-      <IconButton
-        v-if="downloadEpisode !== undefined"
-        ref="downloadButtonRef"
-        title="一键下载"
-        class="ml-auto"
-        @click="handleDownloadClick">
-        <PhDownloadSimple :size="24" />
-      </IconButton>
+    <div class="contents max-md:flex max-md:flex-col max-md:flex-1 max-md:min-w-0 max-md:justify-between">
+      <div class="w-full flex flex-col h-45px mt-2 max-md:h-auto max-md:mt-0">
+        <span class="line-clamp-2" :title="media.title">{{ media.title }}</span>
+      </div>
+
+      <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
+        <a
+          class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
+          :href="`https://space.bilibili.com/${media.owner.mid}`"
+          target="_blank"
+          draggable="false">
+          <div class="truncate text-ellipsis" :title="media.owner.name">{{ media.owner.name }}</div>
+        </a>
+        <span class="ml-auto flex-shrink-0" title="发布时间">
+          <n-time unix type="date" :time="media.pubdate" />
+        </span>
+      </div>
+
+      <div class="flex gap-1 items-center">
+        <IconButton title="在浏览器中打开" :href="openInBrowserHref">
+          <PhGoogleChromeLogo :size="24" />
+        </IconButton>
+        <IconButton v-if="search !== undefined" title="在下载器内搜索" @click="searchInSearchPane">
+          <PhMagnifyingGlass :size="24" />
+        </IconButton>
+        <IconButton
+          v-if="downloadEpisode !== undefined"
+          ref="downloadButtonRef"
+          title="一键下载"
+          class="ml-auto"
+          @click="handleDownloadClick">
+          <PhDownloadSimple :size="24" />
+        </IconButton>
+      </div>
     </div>
   </div>
 </template>

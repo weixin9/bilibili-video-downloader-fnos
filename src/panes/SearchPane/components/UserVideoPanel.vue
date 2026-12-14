@@ -4,6 +4,7 @@ import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import EpisodeCard, { EpisodeInfo } from './EpisodeCard.vue'
 import { createSelectionOptions, useEpisodeCard, useEpisodeDropdown, useEpisodeSelection } from '../../../utils.tsx'
 import { SelectionArea } from '@viselect/vue'
+import { useIsMobile } from '../../../composables/useIsMobile.ts'
 import { searchPaneRefKey } from '../../../injection_keys.ts'
 import { NButton, NDropdown, NPagination } from 'naive-ui'
 
@@ -19,6 +20,7 @@ const pageCount = computed<number>(() => {
 })
 
 const selectionOptions = createSelectionOptions('.user-video-panel-selection-container')
+const isMobile = useIsMobile()
 const selectionAreaRef = useTemplateRef('selectionAreaRef')
 const { selectedIds, updateSelectedIds, unselectAll } = useEpisodeSelection()
 const checkedIds = ref<Set<number>>(new Set())
@@ -150,7 +152,11 @@ async function getUserVideoInfo(page: number) {
     </div>
 
     <div class="flex flex-wrap items-center gap-2 m-2 box-border">
-      <n-pagination :page-count="pageCount" :page="currentPage" @update:page="getUserVideoInfo($event)" />
+      <n-pagination
+        :simple="isMobile"
+        :page-count="pageCount"
+        :page="currentPage"
+        @update:page="getUserVideoInfo($event)" />
       <n-button class="ml-auto" size="small" type="primary" @click="downloadCheckedEpisodes">下载勾选视频</n-button>
     </div>
 

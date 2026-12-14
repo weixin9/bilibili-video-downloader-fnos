@@ -191,62 +191,66 @@ defineExpose({ playDownloadAnimation, episodeInfo })
 
 <template>
   <div
-    class="flex flex-col w-200px relative p-3 rounded-lg"
+    class="flex flex-col w-200px relative p-3 rounded-lg max-md:flex-row max-md:w-full max-md:gap-3 max-md:p-2"
     @contextmenu="() => handleContextMenu?.(episodeInfo)"
     ref="rootDivRef">
-    <SimpleCheckbox
-      v-if="handleCheckboxClick !== undefined && checkboxChecked !== undefined"
-      class="absolute top-6 left-6 z-1 backdrop-blur-2"
-      :checked="checkboxChecked(episodeInfo)"
-      :on-click="() => handleCheckboxClick?.(episodeInfo)" />
-    <img
-      class="w-200px h-125px rounded-lg object-cover lazyload"
-      :data-src="`${ensureHttps(episodeInfo.cover)}@672w_378h_1c.webp`"
-      :key="episodeInfo.cover"
-      alt=""
-      draggable="false" />
-
-    <div class="w-full flex flex-col h-45px mt-2">
-      <span class="line-clamp-2" :title="episodeInfo.title">{{ episodeInfo.title }}</span>
+    <div class="contents max-md:block max-md:relative max-md:shrink-0 max-md:w-36 max-md:h-90px">
+      <SimpleCheckbox
+        v-if="handleCheckboxClick !== undefined && checkboxChecked !== undefined"
+        class="absolute top-6 left-6 z-1 backdrop-blur-2 max-md:top-1 max-md:left-1"
+        :checked="checkboxChecked(episodeInfo)"
+        :on-click="() => handleCheckboxClick?.(episodeInfo)" />
+      <img
+        class="w-200px h-125px rounded-lg object-cover lazyload max-md:w-36 max-md:h-90px"
+        :data-src="`${ensureHttps(episodeInfo.cover)}@672w_378h_1c.webp`"
+        :key="episodeInfo.cover"
+        alt=""
+        draggable="false" />
     </div>
 
-    <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
-      <a
-        class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
-        :href="`https://space.bilibili.com/${episodeInfo.upUid}`"
-        target="_blank"
-        draggable="false">
-        <div class="truncate text-ellipsis" :title="episodeInfo.upName">{{ episodeInfo.upName }}</div>
-      </a>
-      <span v-if="episodeInfo.favTime !== undefined" class="ml-auto flex-shrink-0" title="收藏时间">
-        <n-time unix type="date" :time="episodeInfo.favTime" />
-      </span>
-      <span v-else-if="episodeInfo.pubTime !== 0" class="ml-auto flex-shrink-0" title="发布时间">
-        <n-time unix type="date" :time="episodeInfo.pubTime" />
-      </span>
-    </div>
+    <div class="contents max-md:flex max-md:flex-col max-md:flex-1 max-md:min-w-0 max-md:justify-between">
+      <div class="w-full flex flex-col h-45px mt-2 max-md:h-auto max-md:mt-0">
+        <span class="line-clamp-2" :title="episodeInfo.title">{{ episodeInfo.title }}</span>
+      </div>
 
-    <div class="flex gap-1 items-center">
-      <IconButton v-if="episodeInfo.href !== undefined" title="在浏览器中打开" :href="episodeInfo.href">
-        <PhGoogleChromeLogo :size="24" />
-      </IconButton>
-      <IconButton v-if="partsButtonShowing" title="查看分P" @click="handlePartsButtonClick">
-        <PhQueue :size="24" />
-      </IconButton>
-      <IconButton
-        v-if="search !== undefined && episodeInfo.bvid !== undefined"
-        title="在下载器内搜索"
-        @click="search(episodeInfo.bvid, 'Normal')">
-        <PhMagnifyingGlass :size="24" />
-      </IconButton>
-      <IconButton
-        v-if="downloadEpisode !== undefined"
-        ref="downloadButtonRef"
-        title="一键下载"
-        class="ml-auto"
-        @click="handleDownloadClick">
-        <PhDownloadSimple :size="24" />
-      </IconButton>
+      <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
+        <a
+          class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
+          :href="`https://space.bilibili.com/${episodeInfo.upUid}`"
+          target="_blank"
+          draggable="false">
+          <div class="truncate text-ellipsis" :title="episodeInfo.upName">{{ episodeInfo.upName }}</div>
+        </a>
+        <span v-if="episodeInfo.favTime !== undefined" class="ml-auto flex-shrink-0" title="收藏时间">
+          <n-time unix type="date" :time="episodeInfo.favTime" />
+        </span>
+        <span v-else-if="episodeInfo.pubTime !== 0" class="ml-auto flex-shrink-0" title="发布时间">
+          <n-time unix type="date" :time="episodeInfo.pubTime" />
+        </span>
+      </div>
+
+      <div class="flex gap-1 items-center">
+        <IconButton v-if="episodeInfo.href !== undefined" title="在浏览器中打开" :href="episodeInfo.href">
+          <PhGoogleChromeLogo :size="24" />
+        </IconButton>
+        <IconButton v-if="partsButtonShowing" title="查看分P" @click="handlePartsButtonClick">
+          <PhQueue :size="24" />
+        </IconButton>
+        <IconButton
+          v-if="search !== undefined && episodeInfo.bvid !== undefined"
+          title="在下载器内搜索"
+          @click="search(episodeInfo.bvid, 'Normal')">
+          <PhMagnifyingGlass :size="24" />
+        </IconButton>
+        <IconButton
+          v-if="downloadEpisode !== undefined"
+          ref="downloadButtonRef"
+          title="一键下载"
+          class="ml-auto"
+          @click="handleDownloadClick">
+          <PhDownloadSimple :size="24" />
+        </IconButton>
+      </div>
     </div>
   </div>
 </template>

@@ -5,6 +5,7 @@ import { PartialSelectionOptions, SelectionEvent } from '@viselect/vue'
 import TaskToQueueAnimation from './components/TaskToQueueAnimation.vue'
 import { EpisodeInfo } from './panes/SearchPane/components/EpisodeCard.vue'
 import { AudioQuality, CodecType, VideoQuality } from './bindings'
+import { isMobileViewport } from './composables/useIsMobile.ts'
 
 export function extractAid(url: string): number | undefined {
   const parsedUrl = new URL(url)
@@ -92,9 +93,10 @@ export function createSelectionOptions(boundaries: string): PartialSelectionOpti
     features: {
       deselectOnBlur: true,
       // 禁用 @viselect 的触摸框选，避免手机端滑动页面时触发框选导致无法上下滚动；PC 端鼠标框选与单击选择/取消均保留
+      // 手机布局（视口宽度 < 768px）下改用卡片上的勾选框，不再响应轻点选中
       touch: false,
       singleTap: {
-        allow: true,
+        allow: !isMobileViewport(),
       },
     },
     boundaries,

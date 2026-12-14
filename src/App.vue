@@ -73,4 +73,31 @@ body {
     display: none;
   }
 }
+
+@media (max-width: 767.9px) {
+  .pc-selection-hint {
+    display: none;
+  }
+
+  /* 对话框在窄屏下不超出屏幕 */
+  .n-dialog.n-modal,
+  .n-card.n-modal {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+
+  /* 避免 iOS Safari 聚焦输入框时自动缩放页面 */
+  .n-input .n-input__input-el,
+  .n-input .n-input__textarea-el {
+    font-size: 16px;
+  }
+
+  /* 提示/通知不被底部菜单遮挡 */
+  .n-notification-container.n-notification-container--placement-bottom-right {
+    right: 8px;
+    bottom: 64px;
+  }
+}
 </style>

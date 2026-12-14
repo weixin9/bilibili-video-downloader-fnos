@@ -143,26 +143,26 @@ function handleModifyClick() {
 
 <template>
   <div
-    class="selectable p-2 mb-2 rounded-lg flex flex-col border border-solid border-gray-2"
+    class="selectable p-2 mb-2 rounded-lg flex flex-col border border-solid border-gray-2 max-md:mb-1.5"
     :class="selectedIds.has(p.task_id) ? 'selected shadow-md' : 'hover:bg-gray-1'"
     @contextmenu="handleProgressContextMenu"
     @dblclick="handleProgressDoubleClick">
-    <div class="flex flex-col sm:flex-row gap-2">
+    <div class="flex gap-2">
       <div class="relative shrink-0">
         <img
-          class="w-full sm:w-224px h-44 sm:h-140px rounded-lg object-cover lazyload"
+          class="w-224px h-140px rounded-lg object-cover lazyload max-md:w-36 max-md:h-90px"
           :data-src="`${ensureHttps(p.cover_task.url)}@672w_378h_1c.webp`"
           :key="p.cover_task.url"
           alt=""
           draggable="false" />
-        <div class="absolute top-3 left-3 z-1 flex gap-2">
+        <div class="absolute top-3 left-3 z-1 flex gap-2 max-md:top-1 max-md:left-1 max-md:gap-1 max-md:text-xs">
           <div v-if="p.is_drm" class="bg-red-5 text-white px-1 rounded" title="该资源受版权保护(DRM)">🔒DRM</div>
           <div v-if="p.is_preview" class="bg-[#ff6699] text-white px-1 rounded" title="该资源为试看部分">试看</div>
         </div>
       </div>
 
-      <div class="ml-2 flex flex-col w-full overflow-hidden">
-        <div class="text-lg font-bold line-clamp-2" :title="p.episode_title">{{ p.episode_title }}</div>
+      <div class="ml-2 flex flex-col w-full overflow-hidden max-md:ml-0 max-md:min-w-0">
+        <div class="text-lg font-bold line-clamp-2 max-md:text-sm" :title="p.episode_title">{{ p.episode_title }}</div>
 
         <ColorfulTag
           color="violet"
@@ -172,7 +172,7 @@ function handleModifyClick() {
           P{{ p.part_order }} {{ p.part_title }}
         </ColorfulTag>
 
-        <div class="mt-auto flex gap-1 flex-wrap pt-2" title="任务内容">
+        <div class="mt-auto flex gap-1 flex-wrap pt-2 max-md:hidden" title="任务内容">
           <ColorfulTag v-if="p.video_task.selected" color="blue">
             <span :class="{ 'text-gray': p.video_task.skipped }">
               <span>
@@ -245,13 +245,15 @@ function handleModifyClick() {
     </div>
     <div class="flex flex-wrap items-center mt-2 gap-2">
       <UpInfoBadge
-        class="w-40"
+        class="w-40 max-md:w-auto max-md:max-w-40"
         v-if="p.up_name !== null && p.up_avatar !== null && p.up_uid !== null"
         :up-name="p.up_name"
         :up-avatar="p.up_avatar"
         :up-uid="p.up_uid" />
 
-      <div v-if="p.state !== 'Completed'" :class="[colorClass, 'flex items-center flex-1 min-w-44 sm:w-100']">
+      <div
+        v-if="p.state !== 'Completed'"
+        :class="[colorClass, 'flex items-center flex-1 min-w-44 sm:w-100 max-md:order-3 max-md:basis-full']">
         <n-icon :size="22">
           <PhCloudArrowDown v-if="p.state === 'Downloading'" />
           <PhClock v-else-if="p.state === 'Pending'" />
@@ -271,7 +273,7 @@ function handleModifyClick() {
         <n-time class="font-bold" unix :time="p.completed_ts" />
       </div>
 
-      <div class="ml-auto flex gap-2 items-center">
+      <div class="ml-auto flex gap-2 items-center max-md:gap-1 max-md:order-2">
         <IconButton
           v-if="p.state === 'Completed' && p.video_task.selected"
           title="在线播放 / 下载视频"

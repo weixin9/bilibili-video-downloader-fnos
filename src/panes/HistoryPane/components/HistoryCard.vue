@@ -130,67 +130,73 @@ defineExpose({ playDownloadAnimation, historyDetail: props.historyDetail })
 
 <template>
   <div
-    class="flex flex-col w-200px relative p-3 rounded-lg"
+    class="flex flex-col w-200px relative p-3 rounded-lg max-md:flex-row max-md:w-full max-md:gap-3 max-md:p-2"
     ref="rootDivRef"
     :title="downloadHint"
     @contextmenu="handleContextMenu?.(historyDetail)">
-    <SimpleCheckbox
-      v-if="episodeType === 'Normal' && handleCheckboxClick !== undefined && checkboxChecked !== undefined"
-      class="absolute top-6 left-6 z-1 backdrop-blur-2"
-      :checked="checkboxChecked(historyDetail)"
-      :on-click="() => handleCheckboxClick?.(historyDetail)" />
-    <div v-if="historyDetail.badge !== ''" class="absolute top-6 right-6 z-1 bg-[#ff6699] text-white px-1 rounded">
-      {{ historyDetail.badge }}
-    </div>
-    <img
-      class="w-200px h-125px rounded-lg object-cover lazyload"
-      :data-src="`${ensureHttps(historyDetail.cover)}@672w_378h_1c.webp`"
-      :key="historyDetail.cover"
-      alt=""
-      draggable="false" />
-
-    <div class="w-full flex flex-col h-45px mt-2">
-      <span class="line-clamp-2" :title="historyDetail.title">{{ historyDetail.title }}</span>
-    </div>
-
-    <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
-      <a
-        v-if="episodeType === 'Normal'"
-        class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
-        :href="`https://space.bilibili.com/${historyDetail.author_mid}`"
-        target="_blank"
-        draggable="false">
-        <div class="truncate text-ellipsis" :title="historyDetail.author_name">{{ historyDetail.author_name }}</div>
-      </a>
-      <a
-        v-else
-        class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
-        :href="openInBrowserHref"
-        target="_blank"
-        draggable="false">
-        <div class="truncate text-ellipsis" :title="subTitle">{{ subTitle }}</div>
-      </a>
-
-      <span class="ml-auto flex-shrink-0" title="上次观看时间">
-        <n-time unix :format="timeFormat" :time="historyDetail.view_at" />
-      </span>
+    <div class="contents max-md:block max-md:relative max-md:shrink-0 max-md:w-36 max-md:h-90px">
+      <SimpleCheckbox
+        v-if="episodeType === 'Normal' && handleCheckboxClick !== undefined && checkboxChecked !== undefined"
+        class="absolute top-6 left-6 z-1 backdrop-blur-2 max-md:top-1 max-md:left-1"
+        :checked="checkboxChecked(historyDetail)"
+        :on-click="() => handleCheckboxClick?.(historyDetail)" />
+      <div
+        v-if="historyDetail.badge !== ''"
+        class="absolute top-6 right-6 z-1 bg-[#ff6699] text-white px-1 rounded max-md:top-1 max-md:right-1 max-md:text-xs">
+        {{ historyDetail.badge }}
+      </div>
+      <img
+        class="w-200px h-125px rounded-lg object-cover lazyload max-md:w-36 max-md:h-90px"
+        :data-src="`${ensureHttps(historyDetail.cover)}@672w_378h_1c.webp`"
+        :key="historyDetail.cover"
+        alt=""
+        draggable="false" />
     </div>
 
-    <div class="flex gap-1 items-center">
-      <IconButton title="在浏览器中打开" :href="openInBrowserHref">
-        <PhGoogleChromeLogo :size="24" />
-      </IconButton>
-      <IconButton v-if="search !== undefined" title="在下载器内搜索" @click="searchInSearchPane">
-        <PhMagnifyingGlass :size="24" />
-      </IconButton>
-      <IconButton
-        v-if="props.downloadEpisode !== undefined"
-        ref="downloadButtonRef"
-        class="ml-auto"
-        title="一键下载"
-        @click="handleDownloadClick">
-        <PhDownloadSimple :size="24" />
-      </IconButton>
+    <div class="contents max-md:flex max-md:flex-col max-md:flex-1 max-md:min-w-0 max-md:justify-between">
+      <div class="w-full flex flex-col h-45px mt-2 max-md:h-auto max-md:mt-0">
+        <span class="line-clamp-2" :title="historyDetail.title">{{ historyDetail.title }}</span>
+      </div>
+
+      <div class="flex items-center whitespace-nowrap text-gray text-12px w-full overflow-hidden">
+        <a
+          v-if="episodeType === 'Normal'"
+          class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
+          :href="`https://space.bilibili.com/${historyDetail.author_mid}`"
+          target="_blank"
+          draggable="false">
+          <div class="truncate text-ellipsis" :title="historyDetail.author_name">{{ historyDetail.author_name }}</div>
+        </a>
+        <a
+          v-else
+          class="min-w-0 color-inherit no-underline hover:text-sky-5 mr-1"
+          :href="openInBrowserHref"
+          target="_blank"
+          draggable="false">
+          <div class="truncate text-ellipsis" :title="subTitle">{{ subTitle }}</div>
+        </a>
+
+        <span class="ml-auto flex-shrink-0" title="上次观看时间">
+          <n-time unix :format="timeFormat" :time="historyDetail.view_at" />
+        </span>
+      </div>
+
+      <div class="flex gap-1 items-center">
+        <IconButton title="在浏览器中打开" :href="openInBrowserHref">
+          <PhGoogleChromeLogo :size="24" />
+        </IconButton>
+        <IconButton v-if="search !== undefined" title="在下载器内搜索" @click="searchInSearchPane">
+          <PhMagnifyingGlass :size="24" />
+        </IconButton>
+        <IconButton
+          v-if="props.downloadEpisode !== undefined"
+          ref="downloadButtonRef"
+          class="ml-auto"
+          title="一键下载"
+          @click="handleDownloadClick">
+          <PhDownloadSimple :size="24" />
+        </IconButton>
+      </div>
     </div>
   </div>
 </template>

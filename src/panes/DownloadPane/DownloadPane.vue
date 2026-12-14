@@ -7,6 +7,9 @@ import CompletedProgresses from './components/CompletedProgresses.vue'
 import DownloadDirInput from './components/DownloadDirInput.vue'
 import { PhCheckCircle, PhCloudArrowDown } from '@phosphor-icons/vue'
 import { NBadge, NPagination, NTabPane, NTabs } from 'naive-ui'
+import { useIsMobile } from '../../composables/useIsMobile.ts'
+
+const isMobile = useIsMobile()
 
 export type ProgressData = DownloadProgress & {
   state: DownloadTaskState
@@ -173,9 +176,11 @@ onMounted(async () => {
 
 <template>
   <div class="h-full flex flex-col overflow-auto" v-if="store.config !== undefined">
-    <div class="flex items-center m-2 mb-0">
+    <div class="flex items-center m-2 mb-0 max-md:flex-col max-md:items-stretch max-md:gap-1">
       <DownloadDirInput />
-      <span class="ml-2 whitespace-nowrap">下载速度：{{ store.downloadSpeed }}</span>
+      <span class="ml-2 whitespace-nowrap max-md:ml-0 max-md:text-xs max-md:text-gray-6">
+        下载速度：{{ store.downloadSpeed }}
+      </span>
     </div>
     <n-tabs
       class="h-full overflow-auto"
@@ -207,12 +212,14 @@ onMounted(async () => {
         <n-pagination
           v-if="currentTabName === 'uncompleted' && uncompletedProgressesRef !== null"
           class="ml-auto mr-2"
+          :simple="isMobile"
           :page-count="uncompletedProgressesRef.pageCount"
           v-model:page="uncompletedProgressesRef.currentPage" />
 
         <n-pagination
           v-else-if="currentTabName === 'completed' && completedProgressesRef !== null"
           class="ml-auto mr-2"
+          :simple="isMobile"
           :page-count="completedProgressesRef.pageCount"
           v-model:page="completedProgressesRef.currentPage" />
       </template>

@@ -563,7 +563,7 @@ onUnmounted(() => {
         v-if="store.config?.download_dir"
         size="small"
         :bordered="false"
-        class="max-w-72 truncate"
+        class="max-w-72 truncate max-md:hidden"
         :title="store.config.download_dir">
         目录: {{ store.config.download_dir }}
       </n-tag>
@@ -587,12 +587,12 @@ onUnmounted(() => {
             <div
               v-for="item in videos"
               :key="item.rel_path"
-              class="rounded-lg border border-solid overflow-hidden flex flex-col transition-shadow hover:shadow-md bg-white"
+              class="rounded-lg border border-solid overflow-hidden flex flex-col transition-shadow hover:shadow-md bg-white max-md:flex-row"
               :class="
                 activePreview?.rel_path === item.rel_path ? 'border-sky-500 ring-1 ring-sky-400' : 'border-gray-200'
               ">
               <div
-                class="relative aspect-video bg-gray-100 flex items-center justify-center cursor-pointer overflow-hidden group"
+                class="relative aspect-video bg-gray-100 flex items-center justify-center cursor-pointer overflow-hidden group max-md:w-40 max-md:shrink-0 max-md:self-start"
                 @click="openPreviewFromVideo(item)">
                 <img
                   v-if="item.cover_rel_path"
@@ -616,7 +616,7 @@ onUnmounted(() => {
                 </n-tag>
               </div>
 
-              <div class="p-2.5 flex flex-col gap-1 flex-1">
+              <div class="p-2.5 flex flex-col gap-1 flex-1 max-md:min-w-0 max-md:p-2">
                 <div
                   class="font-bold text-sm line-clamp-2 cursor-pointer hover:text-sky-600"
                   :title="item.name"
@@ -713,7 +713,7 @@ onUnmounted(() => {
             <div
               v-for="file in filteredFiles"
               :key="file.rel_path"
-              class="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50">
+              class="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 max-md:flex-wrap max-md:gap-y-1">
               <n-icon
                 size="20"
                 class="flex-shrink-0"
@@ -732,7 +732,7 @@ onUnmounted(() => {
                 <PhFileText v-else-if="file.is_text" />
                 <PhFile v-else />
               </n-icon>
-              <span class="text-sm truncate flex-1" :title="file.name">{{ file.name }}</span>
+              <span class="text-sm truncate flex-1 max-md:min-w-32" :title="file.name">{{ file.name }}</span>
               <n-tag size="tiny" :bordered="false">{{ formatSize(file.size) }}</n-tag>
               <n-button
                 v-if="file.is_video || file.is_audio || file.is_image || file.is_text"
@@ -875,7 +875,7 @@ onUnmounted(() => {
                 style="width: 170px" />
             </div>
 
-            <span v-if="activePreview.is_video" class="text-xs text-gray-400 ml-auto">
+            <span v-if="activePreview.is_video" class="text-xs text-gray-400 ml-auto max-md:hidden">
               空格暂停/播放 · ←/→ 快进退5秒 · F 全屏
             </span>
           </div>
