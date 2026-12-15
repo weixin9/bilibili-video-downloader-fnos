@@ -92,7 +92,7 @@ bash scripts/package-fnos.sh x86_64
 bash scripts/package-fnos.sh arm64
 ```
 
-打包产物将输出到 `dist-fnos/out/`（如 `com.hwx.bilibilidownloader-v1.0.0-x86_64.fpk` 与 `com.hwx.bilibilidownloader-v1.0.0-arm64.fpk`）。
+打包产物将输出到 `dist-fnos/out/`（如 `com.hwx.bilibilidownloader-v1.0.0-x86_64.fpk` 与 `com.hwx.bilibilidownloader-v1.0.0-arm64.fpk`）。若需为上架飞牛应用商店签名打包，请在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中配置 `FNOS_DEV_KEY`（`developer.key` 全文）与 `FNOS_DEV_CRT`（`developer.crt` 全文）。
 
 ---
 

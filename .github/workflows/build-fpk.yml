@@ -56,6 +56,9 @@ jobs:
             src-server -> target
 
       - name: Build and package fnOS .fpk (${{ matrix.target_arch }})
+        env:
+          FNOS_DEV_KEY: ${{ secrets.FNOS_DEV_KEY }}
+          FNOS_DEV_CRT: ${{ secrets.FNOS_DEV_CRT }}
         run: bash scripts/package-fnos.sh "${{ matrix.target_arch }}"
 
       - name: Upload .fpk artifact

@@ -90,6 +90,24 @@ if [ -z "$FNPACK_BIN" ]; then
     fi
 fi
 
+if [ -n "${FNOS_DEV_KEY:-}" ] && [ -n "${FNOS_DEV_CRT:-}" ]; then
+    echo "Importing fnOS developer certificate..."
+    TMP_KEY="$(mktemp)"
+    TMP_CRT="$(mktemp)"
+    cleanup_cert_files() {
+        rm -f "$TMP_KEY" "$TMP_CRT"
+    }
+    trap cleanup_cert_files EXIT
+    chmod 600 "$TMP_KEY" "$TMP_CRT"
+    printf '%s\n' "$FNOS_DEV_KEY" > "$TMP_KEY"
+    printf '%s\n' "$FNOS_DEV_CRT" > "$TMP_CRT"
+    "$FNPACK_BIN" cert import -key "$TMP_KEY" -crt "$TMP_CRT"
+    cleanup_cert_files
+    trap - EXIT
+else
+    echo "FNOS_DEV_KEY / FNOS_DEV_CRT not set, building without importing developer certificate."
+fi
+
 OUT_DIR="$ROOT_DIR/dist-fnos/out"
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"

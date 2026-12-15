@@ -13,6 +13,8 @@ dist-fnos
 data
 src-server/target
 *.local
+*.key
+*.crt
 
 # Editor directories and files
 .vscode/*
