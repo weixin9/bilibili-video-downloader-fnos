@@ -1,6 +1,6 @@
 [package]
 name = "bilibili-video-downloader-server"
-version = "0.2.1"
+version = "1.0.0"
 description = "Self-hosted WebUI backend for Bilibili Video Downloader (fnOS & Web)"
 authors = ["lanyeeee"]
 edition = "2024"
@@ -51,6 +51,11 @@ memchr = { version = "2.7.5" }
 md-5 = { version = "0.10.6" }
 rand = { version = "0.9.1" }
 base64 = { version = "0.22.1" }
+
+[features]
+default = []
+# 交叉编译（如 ARM64）时静态编译 OpenSSL，避免依赖目标架构系统 libssl-dev
+vendored-openssl = ["reqwest/native-tls-vendored"]
 
 [profile.release]
 strip = true

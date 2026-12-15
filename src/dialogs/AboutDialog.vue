@@ -28,7 +28,7 @@ onMounted(async () => {
         <div class="flex flex-col w-full gap-row-3 px-6">
           <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">软件版本</span>
-            <div class="font-medium">v{{ serverInfo?.version ?? '0.2.1' }} (NAS WebUI)</div>
+            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.0' }} (NAS WebUI)</div>
           </div>
           <div v-if="serverInfo" class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">运行环境</span>
@@ -37,6 +37,15 @@ onMounted(async () => {
           <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">开源地址</span>
             <n-a href="https://github.com/weixin9/bilibili-video-downloader-fnos" target="_blank">GitHub</n-a>
+          </div>
+          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg gap-2">
+            <span class="text-gray-500 shrink-0">原项目</span>
+            <n-a
+              href="https://github.com/lanyeeee/bilibili-video-downloader"
+              target="_blank"
+              class="truncate text-right">
+              lanyeeee/bilibili-video-downloader
+            </n-a>
           </div>
           <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">问题反馈</span>

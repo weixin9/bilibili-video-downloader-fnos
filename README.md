@@ -1,142 +1,113 @@
-<p align="center">
-    <img src="https://github.com/user-attachments/assets/a66896c7-33a6-463e-81fe-bacca3223191" style="align-self: center"/>
-</p>
+# 📺 哔哩哔哩视频下载器 (fnOS / 自托管 WebUI)
 
-# 📺哔哩哔哩视频下载器
+基于 **Axum + Vue 3** 开发的哔哩哔哩（bilibili / B站）自托管视频下载器，支持 **飞牛 fnOS 应用中心 / 手动 `.fpk` 安装** 与独立 Linux/桌面 Web 服务运行。所有视频、音频、封面、弹幕、字幕与 NFO 元数据均直接保存在服务端（NAS），支持通过 PC 或手机浏览器访问使用。
 
-哔哩哔哩 bilibili B站 视频 下载器，普通视频、充电视频、番剧、电视剧、电影、课程 全都支持下载，图形界面 + nfo刮削 + 广告标记 + 字幕下载 + 弹幕下载，轻松将视频加入emby等媒体库
+> 本项目基于开源原项目 [lanyeeee/bilibili-video-downloader](https://github.com/lanyeeee/bilibili-video-downloader) 二次开发，改造为单用户自托管 WebUI 与飞牛 fnOS 原生应用（包名：`com.hwx.bilibilidownloader`），感谢原作者的杰出工作！
 
-## 📥 快速下载
+**如果本项目对你有帮助，欢迎到 [GitHub 仓库](https://github.com/weixin9/bilibili-video-downloader-fnos) 点个 Star ⭐ 支持！**
 
-[Release页面](https://github.com/lanyeeee/bilibili-video-downloader/releases)提供了预编译的安装包，直接下载即可使用
-
-**如果本项目对你有帮助，欢迎点个 Star ⭐ 支持！你的支持是我持续更新维护的动力 🙏**
-
-## 🖥️图形界面
-
-![](https://github.com/user-attachments/assets/73d4a9d7-644b-43f2-9b25-66212e8fd9a8)
+---
 
 ## ✨ 主要特性
 
-| 特性         | 说明                                                                                                                                                                |
-| :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🖥️WebUI      | 基于 Axum + Vue 3，支持自托管 Web 服务与飞牛 fnOS 统一网关（`/app/bilibili-video-downloader/`）                                                                     |
-| ⚡分片下载   | 最大化下载速度，轻松榨干带宽(如果你想的话)，当然也支持限速                                                                                                          |
-| 📁自定义命名 | `bv号` `标题` `分P` `发布时间` `UP昵称`等...自由组合成你喜欢的目录结构与文件命名规则                                                                                |
-| 🔍视频搜索   | `视频(av/bv)` `番剧(ep/ss)` `课程(ep/ss)` `UP投稿/个人空间(uid)` `收藏夹(fid)`                                                                                      |
-| 👤账号相关   | **登录** `Cookie登录` `二维码登录`<br />**内容** `收藏夹` `历史记录` `稍后再看` `追番追剧`                                                                          |
-| 🎬视频下载   | **类型** `视频(合集、分P、充电视频)` `番剧(正片、PV、相关视频)` `课程` <br />**编码** `AVC` `HEVC` `AV1`<br />**画质** `8K` `杜比视界` `HDR` `4K` `AI智能修复`等... |
-| 🎵音频下载   | `无损` `杜比全景声` `192K` `132K` `64K`                                                                                                                             |
-| 📝字幕下载   | 获取视频所有的CC字幕，以`srt`格式保存                                                                                                                               |
-| 🖼️封面下载   | 最高清、无压缩的原始封面图                                                                                                                                          |
-| 💬弹幕下载   | 不仅能下载 `xml` `json`格式的原始弹幕，还支持将其转为样式可定制的`ass字幕`                                                                                          |
-| 📺NFO刮削    | 还会顺便下载poster和fanart，轻松将视频加入emby等媒体库                                                                                                              |
-| 🎞️章节标记   | 将原视频的章节信息嵌入视频文件，使视频在各类播放器中支持章节导航                                                                                                    |
-| 🚫广告标记   | 将广告片段以章节的形式嵌入视频文件，配合兼容的播放器可自动跳过广告                                                                                                  |
-| ⚙️任务管理   | `断点续传` `批量操作` `继续` `暂停` `重来` `删除`                                                                                                                   |
+| 特性                    | 说明                                                                                                                                        |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🖥️ **WebUI & 统一网关** | 基于 Axum + Vue 3 + Naive UI，支持独立 HTTP 监听与飞牛 fnOS 统一网关（Unix Socket + `/app/com.hwx.bilibilidownloader/`），无需额外暴露端口  |
+| 📱 **PC & 移动端适配**  | PC 端支持鼠标拖拽框选、单击选择与右键批量菜单；手机端自动切换底部导航栏（「我的」内嵌页签与「设置」抽屉）及左封面右信息流的视频流卡片布局   |
+| 🎞️ **已下载内容媒体库** | 内置媒体库与服务端目录浏览视图，支持在线播放视频/音频（倍速、连播、外挂字幕、快捷键）、下载到本地及永久删除，优先展示视频同名封面图         |
+| 🔄 **自动监控追更**     | 支持对「收藏夹」与「稍后再看」开启定时监控，自动将新增视频加入下载队列，支持状态指示、基线初始化与手动立即检查                              |
+| ⚡ **分片与并发控制**   | 支持多任务/多分片并发下载、断点续传、下载间隔限速、批量暂停/继续/重来/修改任务配置/删除                                                     |
+| 📁 **目录与命名自定义** | 内置服务端目录选择器与快捷路径，支持 `bv号`、`标题`、`分P`、`发布时间`、`UP昵称` 等变量自由组合目录与文件名                                 |
+| 🔍 **全能视频解析**     | 支持 `视频(av/bv)`、`番剧(ep/ss)`、`课程(ep/ss)`、`UP主空间投稿(uid)`、`收藏夹(fid)` 及对应 B 站链接自动识别                                |
+| 👤 **账号数据集成**     | 支持 `Cookie (SESSDATA)` 与扫码登录；支持浏览、筛选和批量下载 `收藏夹`、`历史记录`、`稍后再看`、`追番追剧`                                  |
+| 🎬 **高规格音视频下载** | **视频**支持普通/合集/分P/充电视频、番剧、课程；**编码**支持 `AVC`、`HEVC`、`AV1`；**画质**最高支持 `8K`、`杜比视界`、`HDR`、`AI修复` 等    |
+| 🎵 **音频与媒体刮削**   | 支持 `Hi-Res 无损`、`杜比全景声`、`192K/132K/64K` 音频；支持原图封面、`srt` CC字幕、`xml/json/ass` 弹幕、章节/广告标记及 Emby 兼容 NFO 刮削 |
+| 📡 **日志与插件系统**   | 支持实时日志检索、服务端历史日志文件下载；支持上传和管理服务端动态库插件（`.so`，实验性功能）                                               |
 
-## 📖 使用方法
+---
 
-这个视频是主要功能的演示
+## 📦 在飞牛 fnOS 上使用
 
-https://github.com/user-attachments/assets/adf84b93-684f-43f3-9948-6ba527213812
+### 1. 安装方式
 
-## 🔌插件系统（实验性）
+- **应用中心安装**：在飞牛 fnOS 应用中心搜索「哔哩哔哩视频下载器」（包名 `com.hwx.bilibilidownloader`）一键安装。
+- **手动安装 `.fpk`**：从本仓库 [Releases 页面](https://github.com/weixin9/bilibili-video-downloader-fnos/releases) 或 GitHub Actions 构建产物下载 `.fpk` 安装包，在飞牛「应用中心 → 手动安装应用」上传安装即可。
 
-- 后端提供进程内动态库插件系统，但非常不成熟
-- 有特殊需求建议直接改源码，而不是开发插件
-- 这个插件系统**没有做任何安全限制**，这是为了给插件最大的功能性与自由度
-- 也正因如此，**任何第三方插件的安全性都无法保证**
-- 强烈建议：只使用开源插件，并且自行审查代码后再编译使用
-- 不要使用他人发的二进制插件(`dll` / `so` / `dylib`)
-- 插件开发文档与示例请看：[src-plugin/examples](src-plugin/examples)
+### 2. 访问与存储目录
 
-## ⚠️关于被杀毒软件误判为病毒
+- **访问入口**：安装启动后直接点击桌面图标，或通过统一网关路径 `/app/com.hwx.bilibilidownloader/` 访问。
+- **默认下载目录**：已配置 fnOS `data-share`（`bilibili-video-downloader`）读写权限，首次启动默认下载到应用数据共享目录；也可在任务页的「下载目录 → 浏览」中切换为飞牛存储空间内的其他目录。
+- **权限说明**：应用以 `package` 隔离身份运行，若选择自定义宿主机目录，请确保该目录已对应用授权读写权限。
 
-对于个人开发的项目来说，这个问题几乎是无解的(~~需要购买数字证书给软件签名，甚至给杀毒软件交保护费~~)  
-我能想到的解决办法只有：
+---
 
-1. 根据下面的**如何构建(build)**，自行编译
-2. 希望你相信我的承诺，我承诺你在[Release页面](https://github.com/lanyeeee/bilibili-video-downloader/releases)下载到的所有东西都是安全的。切勿轻信他人分享的文件，请**仅**在[Release页面](https://github.com/lanyeeee/bilibili-video-downloader/releases)下载。任何不是从该页面下载的版本均可能**已被篡改**并**真的包含病毒**(而非误报)，包括但不限于`网盘`、`通过邮箱或社交软件分享`、`issue或discussion里的文件`、`其他fork(仓库)`、`其他网站`
+## 🔌 插件系统（实验性）
 
-## 🛠️如何构建(build)
+- 后端提供进程内动态库插件系统（Linux 服务端为 `.so` 动态库），未对插件做沙箱隔离。
+- 请勿运行来源不明的二进制插件文件；如有定制需求建议直接修改源码或自行审查代码后编译使用。
+- 插件开发文档与示例见：[src-plugin/examples](src-plugin/examples)。
 
-构建非常简单，一共就3条命令  
-~~前提是你已经安装了Rust、Node、pnpm~~
+---
 
-#### 📋前提
+## 🛠️ 本地构建与打包
 
-- [Rust](https://www.rust-lang.org/tools/install)
-- [Node](https://nodejs.org/en)
+### 环境前提
+
+- [Rust](https://www.rust-lang.org/tools/install)（Linux x86_64 目标构建 `.fpk` 需系统安装 `pkg-config`、`libssl-dev`、`curl`）
+- [Node.js](https://nodejs.org/en)
 - [pnpm](https://pnpm.io/installation)
 
-#### 📝步骤
+### 1. 克隆仓库并安装依赖
 
-#### 1. 克隆本仓库
-
-```
-git clone https://github.com/lanyeeee/bilibili-video-downloader.git
-```
-
-#### 2.安装依赖
-
-```
-cd bilibili-video-downloader
+```bash
+git clone https://github.com/weixin9/bilibili-video-downloader-fnos.git
+cd bilibili-video-downloader-fnos
 pnpm install
 ```
 
-#### 3.构建与运行 (Web / 飞牛 fnOS)
-
-**本地运行 WebUI：**
+### 2. 本地编译并运行 WebUI
 
 ```bash
 pnpm build
 cargo run --release --manifest-path src-server/Cargo.toml -- --listen 127.0.0.1:8080 --web-dir dist
 ```
 
-**打包飞牛 fnOS `.fpk`（x86_64 Linux 环境或 GitHub Actions）：**
+可用启动参数与环境变量：
+
+- `--listen <ADDR>` / `LISTEN_ADDR`：HTTP 监听地址（默认 `127.0.0.1:8080`）
+- `--unix-socket <PATH>` / `UNIX_SOCKET`：监听 Unix Domain Socket（供 fnOS 统一网关使用）
+- `--web-dir <DIR>` / `WEB_DIR`：前端静态资源目录（如 `dist`）
+- `--data-dir <DIR>` / `APP_DATA_DIR`：配置、数据库、日志与插件持久化目录
+- `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/com.hwx.bilibilidownloader`）
+
+### 3. 打包飞牛 fnOS `.fpk`
+
+在 Linux 环境下执行（或使用仓库自带的 GitHub Actions 工作流 [build-fpk.yml](.github/workflows/build-fpk.yml) 手动触发 / 打 `v*` 标签同时自动构建 `x86_64` 与 `arm64` 双架构安装包）：
 
 ```bash
-bash scripts/package-fnos.sh
+# 构建 x86_64 版 .fpk
+bash scripts/package-fnos.sh x86_64
+
+# 交叉构建 arm64 (aarch64) 版 .fpk（需安装 gcc-aarch64-linux-gnu、perl、make）
+bash scripts/package-fnos.sh arm64
 ```
 
-打包完成后会生成 `.fpk` 文件（默认配置了 `fnOS` 统一网关：`gatewayPrefix=/app/bilibili-video-downloader`、`gatewaySocket=app.sock` 以及 `data-share` 共享目录），可在飞牛应用中心「手动安装应用」上传安装，并通过飞牛桌面或 `/app/bilibili-video-downloader/` 访问。
+打包产物将输出到 `dist-fnos/out/`（如 `com.hwx.bilibilidownloader-v1.0.0-x86_64.fpk` 与 `com.hwx.bilibilidownloader-v1.0.0-arm64.fpk`）。
 
-## 🤝提交PR
+---
 
-**PR请基于`develop`分支开发，并提交至`develop`分支**
+## ⚠️ 免责声明
 
-**提交前请先：**
+- 本工具仅作学习、研究、交流使用，使用本工具的用户应自行承担风险。
+- 作者及维护者不对使用本工具导致的任何损失、法律纠纷或其他后果负责。
+- 作者及维护者不对用户使用本工具的行为负责，包括但不限于用户违反法律法规或侵害第三方权益的行为。
 
-1. 运行`pnpm format`以保证代码格式正确
-2. 运行`pnpm check`并确认无报错
+---
 
-**如果想新加一个功能，请先开个`issue`或`discussion`讨论一下，避免无效工作**
+## 🙏 致谢
 
-其他情况的PR欢迎直接提交，比如：
-
-1. 🔧 对原有功能的改进
-2. 🐛 修复BUG
-3. ⚡ 使用更轻量的库实现原有功能
-4. 📝 修订文档
-5. ⬆️ 升级、更新依赖的PR也会被接受
-
-## ⚠️免责声明
-
-- 本工具仅作学习、研究、交流使用，使用本工具的用户应自行承担风险
-- 作者不对使用本工具导致的任何损失、法律纠纷或其他后果负责
-- 作者不对用户使用本工具的行为负责，包括但不限于用户违反法律或任何第三方权益的行为
-
-## 🙏感谢
-
-[bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
-
-[ffmpeg](https://github.com/FFmpeg/FFmpeg)
-
-[danmu2ass](https://github.com/gwy15/danmu2ass)
-
-[BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock)
-
-## 💬其他
-
-任何使用中遇到的问题、任何希望添加的功能，都欢迎提交`issue`或开`discussion`交流，我会尽力解决
+- 特别感谢原项目：[https://github.com/lanyeeee/bilibili-video-downloader](https://github.com/lanyeeee/bilibili-video-downloader)（by [@lanyeeee](https://github.com/lanyeeee)）
+- [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
+- [FFmpeg](https://github.com/FFmpeg/FFmpeg)
+- [danmu2ass](https://github.com/gwy15/danmu2ass)
+- [BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock)

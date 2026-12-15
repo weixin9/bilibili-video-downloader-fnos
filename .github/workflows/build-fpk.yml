@@ -10,7 +10,17 @@ jobs:
   build-fpk:
     runs-on: ubuntu-22.04
     permissions:
-      contents: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target_arch: x86_64
+            artifact_name: fnos-fpk-x86_64
+            rust_target: x86_64-unknown-linux-gnu
+          - target_arch: arm64
+            artifact_name: fnos-fpk-arm64
+            rust_target: aarch64-unknown-linux-gnu
 
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +29,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libssl-dev curl
+          if [ "${{ matrix.target_arch }}" = "arm64" ]; then
+            sudo apt-get install -y gcc-aarch64-linux-gnu perl make
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,27 +45,43 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
 
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
         with:
+          key: ${{ matrix.target_arch }}
           workspaces: |
             src-server -> target
 
-      - name: Build and package fnOS .fpk
-        run: bash scripts/package-fnos.sh
+      - name: Build and package fnOS .fpk (${{ matrix.target_arch }})
+        run: bash scripts/package-fnos.sh "${{ matrix.target_arch }}"
 
       - name: Upload .fpk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fnos-fpk-x86_64
+          name: ${{ matrix.artifact_name }}
           path: dist-fnos/out/*.fpk
 
+  release:
+    needs: build-fpk
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all .fpk artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
       - name: Create GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: dist-fnos/out/*.fpk
+          files: artifacts/*.fpk
           draft: true
