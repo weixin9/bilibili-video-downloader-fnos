@@ -81,15 +81,17 @@ cp "$FFMPEG_BIN_SRC" "$STAGE_DIR/app/server/ffmpeg"
 chmod +x "$STAGE_DIR/app/server/bilibili-video-downloader-server" "$STAGE_DIR/app/server/ffmpeg" "$STAGE_DIR/cmd/"*
 
 echo "[4/4] Packing .fpk ($PKG_ARCH_TAG)..."
+FNPACK_VERSION="${FNPACK_VERSION:-1.3.4}"
 FNPACK_BIN="${FNPACK_BIN:-$(command -v fnpack || true)}"
 if [ -z "$FNPACK_BIN" ]; then
-    FNPACK_BIN="/tmp/fnpack"
+    FNPACK_BIN="/tmp/fnpack-${FNPACK_VERSION}"
     if [ ! -x "$FNPACK_BIN" ]; then
-        curl -fsSL "https://static2.fnnas.com/fnpack/fnpack-1.2.1-linux-amd64" -o "$FNPACK_BIN"
+        curl -fsSL "https://static2.fnnas.com/fnpack/fnpack-${FNPACK_VERSION}-linux-amd64" -o "$FNPACK_BIN"
         chmod +x "$FNPACK_BIN"
     fi
 fi
 
+BUILD_EXTRA_ARGS=()
 if [ -n "${FNOS_DEV_KEY:-}" ] && [ -n "${FNOS_DEV_CRT:-}" ]; then
     echo "Importing fnOS developer certificate..."
     TMP_KEY="$(mktemp)"
@@ -102,17 +104,23 @@ if [ -n "${FNOS_DEV_KEY:-}" ] && [ -n "${FNOS_DEV_CRT:-}" ]; then
     printf '%s\n' "$FNOS_DEV_KEY" > "$TMP_KEY"
     printf '%s\n' "$FNOS_DEV_CRT" > "$TMP_CRT"
     "$FNPACK_BIN" cert import -key "$TMP_KEY" -crt "$TMP_CRT"
+    "$FNPACK_BIN" cert status || true
     cleanup_cert_files
     trap - EXIT
+elif "$FNPACK_BIN" cert status >/dev/null 2>&1; then
+    echo "Using existing local fnpack developer certificate."
 else
-    echo "FNOS_DEV_KEY / FNOS_DEV_CRT not set, building without importing developer certificate."
+    echo "FNOS_DEV_KEY / FNOS_DEV_CRT not set, building unsigned .fpk for testing."
+    if "$FNPACK_BIN" build --help 2>&1 | grep -q -- '--nosign'; then
+        BUILD_EXTRA_ARGS+=(--nosign)
+    fi
 fi
 
 OUT_DIR="$ROOT_DIR/dist-fnos/out"
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cd "$OUT_DIR"
-"$FNPACK_BIN" build -d "$STAGE_DIR"
+"$FNPACK_BIN" build -d "$STAGE_DIR" "${BUILD_EXTRA_ARGS[@]}"
 
 BUILT_FPK="$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.fpk' | head -n1)"
 if [ -n "$BUILT_FPK" ] && [ -n "$APP_VERSION" ]; then
