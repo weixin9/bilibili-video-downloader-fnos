@@ -12,7 +12,7 @@
 
 | 特性                    | 说明                                                                                                                                        |
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🖥️ **WebUI & 统一网关** | 基于 Axum + Vue 3 + Naive UI，支持独立 HTTP 监听与飞牛 fnOS 统一网关（Unix Socket + `/app/com.hwx.bilibilidownloader/`），无需额外暴露端口  |
+| 🖥️ **WebUI & 统一网关** | 基于 Axum + Vue 3 + Naive UI，支持独立 HTTP 监听与飞牛 fnOS 统一网关（Unix Socket + `/app/bilibilidownloader/`），无需额外暴露端口          |
 | 📱 **PC & 移动端适配**  | PC 端支持鼠标拖拽框选、单击选择与右键批量菜单；手机端自动切换底部导航栏（「我的」内嵌页签与「设置」抽屉）及左封面右信息流的视频流卡片布局   |
 | 🎞️ **已下载内容媒体库** | 内置媒体库与服务端目录浏览视图，支持在线播放视频/音频（倍速、连播、外挂字幕、快捷键）、下载到本地及永久删除，优先展示视频同名封面图         |
 | 🔄 **自动监控追更**     | 支持对「收藏夹」与「稍后再看」开启定时监控，自动将新增视频加入下载队列，支持状态指示、基线初始化与手动立即检查                              |
@@ -35,7 +35,7 @@
 
 ### 2. 访问与存储目录
 
-- **访问入口**：安装启动后直接点击桌面图标，或通过统一网关路径 `/app/com.hwx.bilibilidownloader/` 访问。
+- **访问入口**：安装启动后直接点击桌面图标，或通过统一网关路径 `/app/bilibilidownloader/` 访问。
 - **默认下载目录**：已配置 fnOS `data-share`（`bilibili-video-downloader`）读写权限，首次启动默认下载到应用数据共享目录；也可在任务页的「下载目录 → 浏览」中切换为飞牛存储空间内的其他目录。
 - **权限说明**：应用以 `package` 隔离身份运行，若选择自定义宿主机目录，请确保该目录已对应用授权读写权限。
 
@@ -78,7 +78,7 @@ cargo run --release --manifest-path src-server/Cargo.toml -- --listen 127.0.0.1:
 - `--unix-socket <PATH>` / `UNIX_SOCKET`：监听 Unix Domain Socket（供 fnOS 统一网关使用）
 - `--web-dir <DIR>` / `WEB_DIR`：前端静态资源目录（如 `dist`）
 - `--data-dir <DIR>` / `APP_DATA_DIR`：配置、数据库、日志与插件持久化目录
-- `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/com.hwx.bilibilidownloader`）
+- `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/bilibilidownloader`）
 
 ### 3. 打包飞牛 fnOS `.fpk`
 

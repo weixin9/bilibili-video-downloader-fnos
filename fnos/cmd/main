@@ -6,7 +6,7 @@ SOCK_FILE="${TRIM_APPDEST}/app.sock"
 APP_BIN="${TRIM_APPDEST}/server/bilibili-video-downloader-server"
 FFMPEG_BIN="${TRIM_APPDEST}/server/ffmpeg"
 WEB_DIR="${TRIM_APPDEST}/www"
-BASE_PATH="/app/${TRIM_APPNAME:-com.hwx.bilibilidownloader}"
+BASE_PATH="/app/bilibilidownloader"
 
 log_msg() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
