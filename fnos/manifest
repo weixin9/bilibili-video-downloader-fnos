@@ -10,6 +10,6 @@ maintainer_url        = https://github.com/weixin9/bilibili-video-downloader-fno
 distributor           = weixin9
 distributor_url       = https://github.com/weixin9/bilibili-video-downloader-fnos
 desktop_uidir         = ui
-desktop_applaunchname = com.hwx.bilibilidownloader.Application
+desktop_applaunchname = com.hwx.bilibilidownloader.main
 ctl_stop              = true
 checkport             = false

@@ -1,6 +1,6 @@
 {
   ".url": {
-    "com.hwx.bilibilidownloader.Application": {
+    "com.hwx.bilibilidownloader.main": {
       "title": "哔哩哔哩视频下载器",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
