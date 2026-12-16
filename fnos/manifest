@@ -1,4 +1,4 @@
-appname               = bilibilidownloader
+appname               = bilibili-video-downloader
 version               = 1.0.0
 display_name          = 哔哩哔哩视频下载器
 desc                  = 基于 Axum + Vue 3 的哔哩哔哩自托管下载器，支持普通视频、充电视频、番剧、课程下载，支持收藏夹/稍后再看自动监控下载、NFO刮削、弹幕/字幕下载与已下载视频在线播放管理（支持 PC 与移动端 WebUI）
@@ -10,6 +10,6 @@ maintainer_url        = https://github.com/weixin9/bilibili-video-downloader-fno
 distributor           = 中微子
 distributor_url       = https://github.com/weixin9/bilibili-video-downloader-fnos
 desktop_uidir         = ui
-desktop_applaunchname = bilibilidownloader.Application
+desktop_applaunchname = bilibili-video-downloader.main
 ctl_stop              = true
 checkport             = false

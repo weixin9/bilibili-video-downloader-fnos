@@ -6,7 +6,7 @@ SOCK_FILE="${TRIM_APPDEST}/app.sock"
 APP_BIN="${TRIM_APPDEST}/server/bilibili-video-downloader-server"
 FFMPEG_BIN="${TRIM_APPDEST}/server/ffmpeg"
 WEB_DIR="${TRIM_APPDEST}/www"
-BASE_PATH="/app/${TRIM_APPNAME:-bilibilidownloader}"
+BASE_PATH="/app/${TRIM_APPNAME:-bilibili-video-downloader}"
 
 log_msg() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
@@ -17,7 +17,7 @@ start_process() {
         return 0
     fi
 
-    log_msg "Starting ${TRIM_APPNAME:-bilibilidownloader} ..."
+    log_msg "Starting ${TRIM_APPNAME:-bilibili-video-downloader} ..."
     chmod +x "${APP_BIN}" "${FFMPEG_BIN}" 2>/dev/null || true
     rm -f "${SOCK_FILE}"
 
@@ -52,7 +52,7 @@ start_process() {
 }
 
 stop_process() {
-    log_msg "Stopping ${TRIM_APPNAME:-bilibilidownloader} ..."
+    log_msg "Stopping ${TRIM_APPNAME:-bilibili-video-downloader} ..."
 
     if [ -r "${PID_FILE}" ]; then
         pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')

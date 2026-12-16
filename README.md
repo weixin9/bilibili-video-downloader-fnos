@@ -2,7 +2,7 @@
 
 基于 **Axum + Vue 3** 开发的哔哩哔哩（bilibili / B站）自托管视频下载器，支持 **飞牛 fnOS 应用中心 / 手动 `.fpk` 安装** 与独立 Linux/桌面 Web 服务运行。所有视频、音频、封面、弹幕、字幕与 NFO 元数据均直接保存在服务端（NAS），支持通过 PC 或手机浏览器访问使用。
 
-> 本项目基于开源原项目 [lanyeeee/bilibili-video-downloader](https://github.com/lanyeeee/bilibili-video-downloader) 二次开发，改造为单用户自托管 WebUI 与飞牛 fnOS 原生应用（包名：`bilibilidownloader`），感谢原作者的杰出工作！
+> 本项目基于开源原项目 [lanyeeee/bilibili-video-downloader](https://github.com/lanyeeee/bilibili-video-downloader) 二次开发，改造为单用户自托管 WebUI 与飞牛 fnOS 原生应用（包名：`bilibili-video-downloader`），感谢原作者的杰出工作！
 
 **如果本项目对你有帮助，欢迎到 [GitHub 仓库](https://github.com/weixin9/bilibili-video-downloader-fnos) 点个 Star ⭐ 支持！**
 
@@ -12,7 +12,7 @@
 
 | 特性                    | 说明                                                                                                                                        |
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🖥️ **WebUI & 统一网关** | 基于 Axum + Vue 3 + Naive UI，支持独立 HTTP 监听与飞牛 fnOS 统一网关（Unix Socket + `/app/bilibilidownloader/`），无需额外暴露端口          |
+| 🖥️ **WebUI & 统一网关** | 基于 Axum + Vue 3 + Naive UI，支持独立 HTTP 监听与飞牛 fnOS 统一网关（Unix Socket + `/app/bilibili-video-downloader/`），无需额外暴露端口   |
 | 📱 **PC & 移动端适配**  | PC 端支持鼠标拖拽框选、单击选择与右键批量菜单；手机端自动切换底部导航栏（「我的」内嵌页签与「设置」抽屉）及左封面右信息流的视频流卡片布局   |
 | 🎞️ **已下载内容媒体库** | 内置媒体库与服务端目录浏览视图，支持在线播放视频/音频（倍速、连播、外挂字幕、快捷键）、下载到本地及永久删除，优先展示视频同名封面图         |
 | 🔄 **自动监控追更**     | 支持对「收藏夹」与「稍后再看」开启定时监控，自动将新增视频加入下载队列，支持状态指示、基线初始化与手动立即检查                              |
@@ -30,12 +30,12 @@
 
 ### 1. 安装方式
 
-- **应用中心安装**：在飞牛 fnOS 应用中心搜索「哔哩哔哩视频下载器」（包名 `bilibilidownloader`）一键安装。
+- **应用中心安装**：在飞牛 fnOS 应用中心搜索「哔哩哔哩视频下载器」（包名 `bilibili-video-downloader`）一键安装。
 - **手动安装 `.fpk`**：从本仓库 [Releases 页面](https://github.com/weixin9/bilibili-video-downloader-fnos/releases) 或 GitHub Actions 构建产物下载 `.fpk` 安装包，在飞牛「应用中心 → 手动安装应用」上传安装即可。
 
 ### 2. 访问与存储目录
 
-- **访问入口**：安装启动后直接点击桌面图标，或通过统一网关路径 `/app/bilibilidownloader/` 访问。
+- **访问入口**：安装启动后直接点击桌面图标，或通过统一网关路径 `/app/bilibili-video-downloader/` 访问。
 - **默认下载目录**：已配置 fnOS `data-share`（`bilibili-video-downloader`）读写权限，首次启动默认下载到应用数据共享目录；也可在任务页的「下载目录 → 浏览」中切换为飞牛存储空间内的其他目录。
 - **权限说明**：应用以 `package` 隔离身份运行，若选择自定义宿主机目录，请确保该目录已对应用授权读写权限。
 
@@ -78,7 +78,7 @@ cargo run --release --manifest-path src-server/Cargo.toml -- --listen 127.0.0.1:
 - `--unix-socket <PATH>` / `UNIX_SOCKET`：监听 Unix Domain Socket（供 fnOS 统一网关使用）
 - `--web-dir <DIR>` / `WEB_DIR`：前端静态资源目录（如 `dist`）
 - `--data-dir <DIR>` / `APP_DATA_DIR`：配置、数据库、日志与插件持久化目录
-- `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/bilibilidownloader`）
+- `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/bilibili-video-downloader`）
 
 ### 3. 打包飞牛 fnOS `.fpk`
 
@@ -92,7 +92,7 @@ bash scripts/package-fnos.sh x86_64
 bash scripts/package-fnos.sh arm64
 ```
 
-打包产物将输出到 `dist-fnos/out/`（如 `bilibilidownloader-v1.0.0-x86_64.fpk` 与 `bilibilidownloader-v1.0.0-arm64.fpk`）。若需为上架飞牛应用商店签名打包，请在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中配置 `FNOS_DEV_KEY`（`developer.key` 全文）与 `FNOS_DEV_CRT`（`developer.crt` 全文）。
+打包产物将输出到 `dist-fnos/out/`（如 `bilibili-video-downloader-v1.0.0-x86_64.fpk` 与 `bilibili-video-downloader-v1.0.0-arm64.fpk`）。若需为上架飞牛应用商店签名打包，请在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中配置 `FNOS_DEV_KEY`（`developer.key` 全文）与 `FNOS_DEV_CRT`（`developer.crt` 全文）。
 
 ---
 

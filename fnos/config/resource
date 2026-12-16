@@ -9,7 +9,7 @@
                 {
                     "rw":
                     [
-                        "bilibilidownloader"
+                        "bilibili-video-downloader"
                     ]
                 }
             }
