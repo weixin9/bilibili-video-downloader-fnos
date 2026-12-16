@@ -57,7 +57,7 @@ fi
 
 echo "[3/4] Staging fnOS package ($PKG_ARCH_TAG)..."
 APP_NAME="$(grep -E '^appname[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')"
-APP_NAME="${APP_NAME:-com.hwx.bilibilidownloader}"
+APP_NAME="${APP_NAME:-bilibilidownloader}"
 APP_VERSION="$(grep -E '^version[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')"
 STAGE_DIR="$ROOT_DIR/dist-fnos/$APP_NAME"
 rm -rf "$STAGE_DIR"
