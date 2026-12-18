@@ -10,6 +10,7 @@ mod events;
 mod extensions;
 mod fav_watcher;
 mod logger;
+mod media_probe;
 mod plugin;
 mod types;
 mod utils;

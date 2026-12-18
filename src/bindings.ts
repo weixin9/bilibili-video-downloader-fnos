@@ -70,6 +70,13 @@ export type DownloadedFileEntry = {
   is_image: boolean;
   is_subtitle: boolean;
   is_text: boolean;
+  duration_sec: number | null;
+  width: number | null;
+  height: number | null;
+  video_codec: string | null;
+  audio_codec: string | null;
+  fps: number | null;
+  bitrate_kbps: number | null;
 };
 
 export type DownloadedDirListing = {
@@ -90,6 +97,13 @@ export type DownloadedVideoItem = {
   cover_rel_path: string | null;
   is_video: boolean;
   is_audio: boolean;
+  duration_sec: number | null;
+  width: number | null;
+  height: number | null;
+  video_codec: string | null;
+  audio_codec: string | null;
+  fps: number | null;
+  bitrate_kbps: number | null;
   sibling_files: DownloadedFileEntry[];
 };
 

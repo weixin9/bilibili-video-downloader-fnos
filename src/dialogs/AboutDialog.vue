@@ -28,7 +28,7 @@ onMounted(async () => {
         <div class="flex flex-col w-full gap-row-3 px-6">
           <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">软件版本</span>
-            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.0' }} (NAS WebUI)</div>
+            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.1' }} (NAS WebUI)</div>
           </div>
           <div v-if="serverInfo" class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
             <span class="text-gray-500">运行环境</span>

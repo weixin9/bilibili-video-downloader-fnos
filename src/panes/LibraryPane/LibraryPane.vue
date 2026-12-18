@@ -59,6 +59,13 @@ type ActivePreview = {
   is_audio: boolean
   is_image: boolean
   is_text: boolean
+  duration_sec: number | null
+  width: number | null
+  height: number | null
+  video_codec: string | null
+  audio_codec: string | null
+  fps: number | null
+  bitrate_kbps: number | null
   sibling_files: DownloadedFileEntry[]
 }
 
@@ -102,6 +109,10 @@ const autoNext = ref<boolean>(localStorage.getItem(AUTO_NEXT_KEY) !== '0')
 
 const subtitleTracks = ref<SubtitleTrack[]>([])
 const activeSubtitlePath = ref<string>('')
+const siblingVideosOnly = ref<boolean>(true)
+const runtimeWidth = ref<number | null>(null)
+const runtimeHeight = ref<number | null>(null)
+const runtimeDurationSec = ref<number | null>(null)
 
 const textPreviewContent = ref('')
 const textPreviewLoading = ref(false)
@@ -117,6 +128,87 @@ function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
 }
+
+function formatDuration(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds <= 0) {
+    return ''
+  }
+  const total = Math.round(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  }
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+function getResolutionLabel(width: number, height: number): string {
+  const shortSide = Math.min(width, height)
+  if (shortSide >= 4320) return '8K'
+  if (shortSide >= 2160) return '4K'
+  if (shortSide >= 1440) return '2K'
+  if (shortSide >= 1080) return '1080P'
+  if (shortSide >= 720) return '720P'
+  if (shortSide >= 480) return '480P'
+  if (shortSide >= 360) return '360P'
+  return ''
+}
+
+function formatBitrate(kbps: number): string {
+  if (kbps >= 1000) {
+    return `${(kbps / 1000).toFixed(2)} Mbps`
+  }
+  return `${kbps} kbps`
+}
+
+const playerMediaSpecs = computed<Array<{ label: string; type?: 'info' | 'success' | 'warning' | 'default' }>>(() => {
+  const preview = activePreview.value
+  if (!preview || (!preview.is_video && !preview.is_audio)) return []
+
+  const tags: Array<{ label: string; type?: 'info' | 'success' | 'warning' | 'default' }> = []
+  const w = preview.width ?? runtimeWidth.value
+  const h = preview.height ?? runtimeHeight.value
+  if (preview.is_video && w && h) {
+    const resLabel = getResolutionLabel(w, h)
+    tags.push({
+      label: resLabel ? `${w}×${h} (${resLabel})` : `${w}×${h}`,
+      type: 'info',
+    })
+  }
+  if (preview.is_video && preview.fps) {
+    const fpsText = Number.isInteger(preview.fps) ? `${preview.fps}` : preview.fps.toFixed(2).replace(/\.?0+$/, '')
+    tags.push({ label: `${fpsText} fps`, type: 'default' })
+  }
+  if (preview.video_codec) {
+    tags.push({ label: `视频: ${preview.video_codec}`, type: 'success' })
+  }
+  if (preview.audio_codec) {
+    tags.push({ label: `音频: ${preview.audio_codec}`, type: 'default' })
+  }
+  const dur = preview.duration_sec ?? runtimeDurationSec.value
+  if (dur && dur > 0) {
+    tags.push({ label: `时长: ${formatDuration(dur)}`, type: 'default' })
+  }
+  const bitrateKbps =
+    preview.bitrate_kbps ?? (dur && dur > 0 && preview.size > 0 ? Math.round((preview.size * 8) / (dur * 1000)) : null)
+  if (bitrateKbps && bitrateKbps > 0) {
+    tags.push({ label: `码率: ${formatBitrate(bitrateKbps)}`, type: 'default' })
+  }
+  const extMatch = preview.name.match(/\.([^.]+)$/)
+  if (extMatch) {
+    tags.push({ label: extMatch[1].toUpperCase(), type: 'default' })
+  }
+  return tags
+})
+
+const filteredSiblingFiles = computed<DownloadedFileEntry[]>(() => {
+  if (!activePreview.value) return []
+  if (siblingVideosOnly.value) {
+    return activePreview.value.sibling_files.filter((sf) => sf.is_video)
+  }
+  return activePreview.value.sibling_files
+})
 
 const activePreviewUrl = computed(() => {
   if (!activePreview.value) return ''
@@ -239,6 +331,15 @@ function onMediaLoaded() {
   playbackError.value = ''
   const el = activePreview.value?.is_video ? videoElRef.value : audioElRef.value
   applyRateAndVolume(el)
+  if (el && Number.isFinite(el.duration) && el.duration > 0) {
+    runtimeDurationSec.value = Math.round(el.duration)
+  }
+  if (activePreview.value?.is_video && videoElRef.value) {
+    if (videoElRef.value.videoWidth > 0 && videoElRef.value.videoHeight > 0) {
+      runtimeWidth.value = videoElRef.value.videoWidth
+      runtimeHeight.value = videoElRef.value.videoHeight
+    }
+  }
 }
 
 function setPlaybackRate(rate: number) {
@@ -317,6 +418,9 @@ async function refresh() {
 async function openPreviewFromVideo(item: DownloadedVideoItem) {
   playbackError.value = ''
   textPreviewContent.value = ''
+  runtimeWidth.value = null
+  runtimeHeight.value = null
+  runtimeDurationSec.value = null
   activePreview.value = {
     name: item.name,
     title: item.title,
@@ -327,6 +431,13 @@ async function openPreviewFromVideo(item: DownloadedVideoItem) {
     is_audio: item.is_audio,
     is_image: false,
     is_text: false,
+    duration_sec: item.duration_sec,
+    width: item.width,
+    height: item.height,
+    video_codec: item.video_codec,
+    audio_codec: item.audio_codec,
+    fps: item.fps,
+    bitrate_kbps: item.bitrate_kbps,
     sibling_files: item.sibling_files,
   }
   playerModalShowing.value = true
@@ -340,6 +451,9 @@ async function openPreviewFromVideo(item: DownloadedVideoItem) {
 async function openPreviewFromFile(file: DownloadedFileEntry, siblingFiles: DownloadedFileEntry[]) {
   playbackError.value = ''
   textPreviewContent.value = ''
+  runtimeWidth.value = null
+  runtimeHeight.value = null
+  runtimeDurationSec.value = null
   const lastSlash = file.rel_path.lastIndexOf('/')
   const dirRel = lastSlash >= 0 ? file.rel_path.slice(0, lastSlash) : ''
 
@@ -353,6 +467,13 @@ async function openPreviewFromFile(file: DownloadedFileEntry, siblingFiles: Down
     is_audio: file.is_audio,
     is_image: file.is_image,
     is_text: file.is_text,
+    duration_sec: file.duration_sec,
+    width: file.width,
+    height: file.height,
+    video_codec: file.video_codec,
+    audio_codec: file.audio_codec,
+    fps: file.fps,
+    bitrate_kbps: file.bitrate_kbps,
     sibling_files: siblingFiles,
   }
   playerModalShowing.value = true
@@ -611,6 +732,11 @@ onUnmounted(() => {
                     <n-icon size="22"><PhPlay weight="fill" /></n-icon>
                   </div>
                 </div>
+                <span
+                  v-if="item.duration_sec && item.duration_sec > 0"
+                  class="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-mono">
+                  {{ formatDuration(item.duration_sec) }}
+                </span>
                 <n-tag size="tiny" class="absolute bottom-1.5 right-1.5 opacity-90" :bordered="false">
                   {{ formatSize(item.size) }}
                 </n-tag>
@@ -733,6 +859,9 @@ onUnmounted(() => {
                 <PhFile v-else />
               </n-icon>
               <span class="text-sm truncate flex-1 max-md:min-w-32" :title="file.name">{{ file.name }}</span>
+              <n-tag v-if="file.duration_sec && file.duration_sec > 0" size="tiny" :bordered="false">
+                {{ formatDuration(file.duration_sec) }}
+              </n-tag>
               <n-tag size="tiny" :bordered="false">{{ formatSize(file.size) }}</n-tag>
               <n-button
                 v-if="file.is_video || file.is_audio || file.is_image || file.is_text"
@@ -834,6 +963,17 @@ onUnmounted(() => {
             </n-spin>
           </div>
 
+          <div v-if="playerMediaSpecs.length > 0" class="flex flex-wrap items-center gap-1.5">
+            <n-tag
+              v-for="spec in playerMediaSpecs"
+              :key="spec.label"
+              size="tiny"
+              :type="spec.type ?? 'default'"
+              :bordered="false">
+              {{ spec.label }}
+            </n-tag>
+          </div>
+
           <div v-if="activePreview.is_video || activePreview.is_audio" class="flex flex-wrap items-center gap-2">
             <n-button size="tiny" :disabled="!hasPrev" @click="playPrev">
               <template #icon>
@@ -913,30 +1053,42 @@ onUnmounted(() => {
             </n-button>
           </div>
 
-          <div v-if="activePreview.sibling_files.length > 1" class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs text-gray-500">同目录文件:</span>
-            <div
-              v-for="sf in activePreview.sibling_files"
-              :key="sf.rel_path"
-              class="inline-flex items-center gap-1 rounded border border-solid px-1.5 py-0.5 text-xs"
-              :class="sf.rel_path === activePreview.rel_path ? 'border-sky-400 bg-sky-50' : 'border-gray-200 bg-white'">
-              <span
-                class="cursor-pointer hover:text-sky-600 max-w-44 truncate"
-                :title="sf.name"
-                @click="
-                  sf.is_video || sf.is_audio || sf.is_image || sf.is_text
-                    ? openPreviewFromFile(sf, activePreview.sibling_files)
-                    : undefined
-                ">
-                {{ sf.name }}
+          <div v-if="activePreview.sibling_files.length > 1" class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-gray-500">
+                同目录文件 ({{ filteredSiblingFiles.length }}/{{ activePreview.sibling_files.length }}):
               </span>
-              <a
-                :href="getDownloadedFileUrl(sf.rel_path, true)"
-                :download="sf.name"
-                class="text-gray-500 hover:text-sky-600 flex items-center"
-                title="下载到本地">
-                <n-icon size="14"><PhDownloadSimple /></n-icon>
-              </a>
+              <n-checkbox v-model:checked="siblingVideosOnly" size="small">
+                <span class="text-xs text-gray-600">仅展示视频文件</span>
+              </n-checkbox>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span v-if="filteredSiblingFiles.length === 0" class="text-xs text-gray-400">当前目录无视频文件</span>
+              <div
+                v-for="sf in filteredSiblingFiles"
+                :key="sf.rel_path"
+                class="inline-flex items-center gap-1 rounded border border-solid px-1.5 py-0.5 text-xs"
+                :class="
+                  sf.rel_path === activePreview.rel_path ? 'border-sky-400 bg-sky-50' : 'border-gray-200 bg-white'
+                ">
+                <span
+                  class="cursor-pointer hover:text-sky-600 max-w-44 truncate"
+                  :title="sf.name"
+                  @click="
+                    sf.is_video || sf.is_audio || sf.is_image || sf.is_text
+                      ? openPreviewFromFile(sf, activePreview.sibling_files)
+                      : undefined
+                  ">
+                  {{ sf.name }}
+                </span>
+                <a
+                  :href="getDownloadedFileUrl(sf.rel_path, true)"
+                  :download="sf.name"
+                  class="text-gray-500 hover:text-sky-600 flex items-center"
+                  title="下载到本地">
+                  <n-icon size="14"><PhDownloadSimple /></n-icon>
+                </a>
+              </div>
             </div>
           </div>
         </div>

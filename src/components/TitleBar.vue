@@ -14,7 +14,7 @@ const loginDialogShowing = ref<boolean>(false)
 <template>
   <div class="flex items-center bg-[#F2F2F2] border-b-solid border-b-1 border-b-[#DADADA] h-10 px-2 flex-shrink-0">
     <img :src="icon" alt="icon" class="mr-2 w-6 h-6 shrink-0" draggable="false" />
-    <span class="text-base font-medium select-none truncate min-w-0">哔哩哔哩视频下载器</span>
+    <span class="text-base font-medium select-none truncate min-w-0">Bi视频下载器</span>
     <n-tag class="ml-2 max-md:hidden" size="small" type="info" :bordered="false">WebUI</n-tag>
 
     <div

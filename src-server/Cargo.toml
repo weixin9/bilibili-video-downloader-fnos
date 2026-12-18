@@ -1,6 +1,6 @@
 [package]
 name = "bilibili-video-downloader-server"
-version = "1.0.0"
+version = "1.0.1"
 description = "Self-hosted WebUI backend for Bilibili Video Downloader (fnOS & Web)"
 authors = ["lanyeeee"]
 edition = "2024"

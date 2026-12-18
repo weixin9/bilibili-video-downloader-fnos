@@ -120,6 +120,13 @@ pub struct DownloadedFileEntry {
     pub is_image: bool,
     pub is_subtitle: bool,
     pub is_text: bool,
+    pub duration_sec: Option<u64>,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub video_codec: Option<String>,
+    pub audio_codec: Option<String>,
+    pub fps: Option<f64>,
+    pub bitrate_kbps: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -142,6 +149,13 @@ pub struct DownloadedVideoItem {
     pub cover_rel_path: Option<String>,
     pub is_video: bool,
     pub is_audio: bool,
+    pub duration_sec: Option<u64>,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub video_codec: Option<String>,
+    pub audio_codec: Option<String>,
+    pub fps: Option<f64>,
+    pub bitrate_kbps: Option<u32>,
     pub sibling_files: Vec<DownloadedFileEntry>,
 }
 
@@ -986,6 +1000,11 @@ fn build_downloaded_file_entry(
     meta: &std::fs::Metadata,
 ) -> DownloadedFileEntry {
     let (is_video, is_audio, is_image, is_subtitle, is_text) = classify_path_ext(path);
+    let specs = if is_video || is_audio {
+        crate::media_probe::probe_media_specs(path, meta.len())
+    } else {
+        crate::media_probe::MediaSpecs::default()
+    };
 
     DownloadedFileEntry {
         name,
@@ -997,6 +1016,13 @@ fn build_downloaded_file_entry(
         is_image,
         is_subtitle,
         is_text,
+        duration_sec: specs.duration_sec,
+        width: specs.width,
+        height: specs.height,
+        video_codec: specs.video_codec,
+        audio_codec: specs.audio_codec,
+        fps: specs.fps,
+        bitrate_kbps: specs.bitrate_kbps,
     }
 }
 
@@ -1236,6 +1262,13 @@ fn collect_downloaded_videos(
                 cover_rel_path,
                 is_video: f.is_video,
                 is_audio: f.is_audio,
+                duration_sec: f.duration_sec,
+                width: f.width,
+                height: f.height,
+                video_codec: f.video_codec.clone(),
+                audio_codec: f.audio_codec.clone(),
+                fps: f.fps,
+                bitrate_kbps: f.bitrate_kbps,
                 sibling_files: files.clone(),
             });
         }
