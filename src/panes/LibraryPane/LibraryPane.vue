@@ -155,6 +155,11 @@ function getResolutionLabel(width: number, height: number): string {
   return ''
 }
 
+function getCoverResolutionBadge(item: DownloadedVideoItem): string {
+  if (!item.is_video || !item.width || !item.height) return ''
+  return getResolutionLabel(item.width, item.height) || `${Math.min(item.width, item.height)}P`
+}
+
 function formatBitrate(kbps: number): string {
   if (kbps >= 1000) {
     return `${(kbps / 1000).toFixed(2)} Mbps`
@@ -737,9 +742,11 @@ onUnmounted(() => {
                   class="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-mono">
                   {{ formatDuration(item.duration_sec) }}
                 </span>
-                <n-tag size="tiny" class="absolute bottom-1.5 right-1.5 opacity-90" :bordered="false">
-                  {{ formatSize(item.size) }}
-                </n-tag>
+                <span
+                  v-if="getCoverResolutionBadge(item)"
+                  class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-medium">
+                  {{ getCoverResolutionBadge(item) }}
+                </span>
               </div>
 
               <div class="p-2.5 flex flex-col gap-1 flex-1 max-md:min-w-0 max-md:p-2">
