@@ -1,5 +1,5 @@
 appname               = bilibili-video-downloader
-version               = 1.0.1.1
+version               = 1.0.1
 display_name          = Bi视频下载器
 desc                  = 基于 Axum + Vue 3 的哔哩哔哩自托管下载器，支持普通视频、充电视频、番剧、课程下载，支持收藏夹/稍后再看自动监控下载、NFO刮削、弹幕/字幕下载与已下载视频在线播放管理（支持 PC 与移动端 WebUI）
 arch                  = x86_64
