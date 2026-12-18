@@ -738,14 +738,14 @@ onUnmounted(() => {
                   </div>
                 </div>
                 <span
-                  v-if="item.duration_sec && item.duration_sec > 0"
-                  class="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-mono">
-                  {{ formatDuration(item.duration_sec) }}
+                  v-if="getCoverResolutionBadge(item)"
+                  class="absolute top-1.5 left-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-medium">
+                  {{ getCoverResolutionBadge(item) }}
                 </span>
                 <span
-                  v-if="getCoverResolutionBadge(item)"
-                  class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-medium">
-                  {{ getCoverResolutionBadge(item) }}
+                  v-if="item.duration_sec && item.duration_sec > 0"
+                  class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-11px leading-tight px-1.5 py-0.5 rounded font-mono">
+                  {{ formatDuration(item.duration_sec) }}
                 </span>
               </div>
 
