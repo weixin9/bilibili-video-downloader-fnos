@@ -144,6 +144,7 @@ pub fn init_app(data_dir: PathBuf) -> eyre::Result<AppHandle> {
     let download_manager = DownloadManager::new(app.clone());
     let _ = app.download_manager.set(download_manager);
 
+    telemetry::set_enabled(app.get_config().read().telemetry_enabled);
     logger::init(&app).wrap_err("初始化日志系统失败")?;
 
     let plugin_manager = PluginManager::new(&app).wrap_err("初始化插件管理器失败")?;

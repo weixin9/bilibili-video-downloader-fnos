@@ -1,4 +1,11 @@
-use std::{collections::VecDeque, sync::OnceLock, time::Duration};
+use std::{
+    collections::VecDeque,
+    sync::{
+        OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
@@ -15,6 +22,7 @@ const MAX_FIELD_BYTES: usize = 4000;
 
 static PENDING_ERRORS: OnceLock<Mutex<VecDeque<Value>>> = OnceLock::new();
 static TELEMETRY_NOTIFY: OnceLock<Notify> = OnceLock::new();
+static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(false);
 
 fn pending_queue() -> &'static Mutex<VecDeque<Value>> {
     PENDING_ERRORS.get_or_init(|| Mutex::new(VecDeque::with_capacity(MAX_PENDING_ERRORS)))
@@ -22,6 +30,10 @@ fn pending_queue() -> &'static Mutex<VecDeque<Value>> {
 
 fn telemetry_notify() -> &'static Notify {
     TELEMETRY_NOTIFY.get_or_init(Notify::new)
+}
+
+pub fn set_enabled(enabled: bool) {
+    TELEMETRY_ENABLED.store(enabled, Ordering::Relaxed);
 }
 
 pub fn clear_pending_errors() {
@@ -33,8 +45,9 @@ pub fn notify_config_changed() {
 }
 
 /// 仅在开启用户体验改进计划时采集 ERROR 级别日志并脱敏入队
-pub fn capture_log_if_error(app: &AppHandle, json_raw: &str) {
-    if !app.get_config().read().telemetry_enabled {
+/// 注意：此函数在 tracing 日志写入路径中同步调用，严禁获取 Config 等业务锁以免与持锁日志发生死锁
+pub fn capture_log_if_error(json_raw: &str) {
+    if !TELEMETRY_ENABLED.load(Ordering::Relaxed) {
         return;
     }
 
@@ -224,7 +237,7 @@ pub fn spawn(app: AppHandle) {
         tokio::time::sleep(Duration::from_secs(INITIAL_DELAY_SECS)).await;
 
         loop {
-            let enabled = app.get_config().read().telemetry_enabled;
+            let enabled = TELEMETRY_ENABLED.load(Ordering::Relaxed);
             if enabled {
                 let batch = drain_batch(MAX_BATCH_SIZE);
                 if !batch.is_empty() {

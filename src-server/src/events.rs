@@ -30,7 +30,7 @@ pub struct LogEvent {
 impl AppEvent for LogEvent {
     fn emit(&self, app: &AppHandle) -> eyre::Result<()> {
         app.push_recent_log(self.json_raw.clone());
-        crate::telemetry::capture_log_if_error(app, &self.json_raw);
+        crate::telemetry::capture_log_if_error(&self.json_raw);
         let _ = app.event_tx.send(ServerEvent::Log(self.clone()));
         Ok(())
     }

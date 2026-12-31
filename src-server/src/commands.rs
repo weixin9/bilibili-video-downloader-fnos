@@ -214,14 +214,15 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
         };
     }
 
+    config
+        .save(app.data_dir())
+        .map_err(|err| CommandError::from("保存配置失败", err))?;
+
     {
         let mut config_state = config_state.write();
         *config_state = config;
-        config_state
-            .save(app.data_dir())
-            .map_err(|err| CommandError::from("保存配置失败", err))?;
-        tracing::debug!("保存配置成功");
     }
+    tracing::debug!("保存配置成功");
 
     if proxy_changed {
         bili_client.reload_client();
@@ -254,6 +255,7 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
     }
 
     if telemetry_changed {
+        crate::telemetry::set_enabled(telemetry_enabled);
         if !telemetry_enabled {
             crate::telemetry::clear_pending_errors();
         }
