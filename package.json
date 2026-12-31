@@ -1,7 +1,7 @@
 {
   "name": "bilibili-video-downloader",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@phosphor-icons/vue": "^2.2.1",
+    "@trimjs/web-app": "^0.7.0",
     "@viselect/vue": "^3.9.0",
     "lazysizes": "^5.3.2",
     "naive-ui": "^2.42.0",

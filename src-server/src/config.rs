@@ -49,6 +49,9 @@ pub struct Config {
     pub auto_download_fav_folder_ids: Vec<i64>,
     pub auto_download_watch_later_enabled: bool,
     pub auto_download_watch_later_interval_sec: u64,
+    pub telemetry_enabled: bool,
+    pub telemetry_prompted: bool,
+    pub telemetry_instance_id: String,
 }
 
 impl Config {
@@ -56,7 +59,7 @@ impl Config {
     pub fn load(data_dir: &Path, share_dirs: &[PathBuf]) -> eyre::Result<Config> {
         let config_path = data_dir.join("config.json");
 
-        let config = if config_path.exists() {
+        let mut config = if config_path.exists() {
             let config_string = std::fs::read_to_string(&config_path)?;
             match serde_json::from_str(&config_string) {
                 Ok(config) => config,
@@ -65,6 +68,9 @@ impl Config {
         } else {
             Config::default(data_dir, share_dirs)
         };
+        if config.telemetry_instance_id.trim().is_empty() {
+            config.telemetry_instance_id = uuid::Uuid::new_v4().to_string();
+        }
         config.save(data_dir)?;
         Ok(config)
     }
@@ -163,6 +169,9 @@ impl Config {
             auto_download_fav_folder_ids: Vec::new(),
             auto_download_watch_later_enabled: false,
             auto_download_watch_later_interval_sec: 300,
+            telemetry_enabled: false,
+            telemetry_prompted: false,
+            telemetry_instance_id: uuid::Uuid::new_v4().to_string(),
         }
     }
 }

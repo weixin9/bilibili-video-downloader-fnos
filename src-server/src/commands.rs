@@ -172,6 +172,7 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
     let enable_file_logger = config.enable_file_logger;
     let fav_watch_enabled = config.auto_download_fav_enabled;
     let wl_watch_enabled = config.auto_download_watch_later_enabled;
+    let telemetry_enabled = config.telemetry_enabled;
     let (
         proxy_changed,
         file_logger_changed,
@@ -179,6 +180,7 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
         fav_watch_changed,
         wl_watch_turned_on,
         wl_watch_changed,
+        telemetry_changed,
     ) = {
         let current_config = config_state.read();
         (
@@ -198,8 +200,19 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
                 || current_config.auto_download_watch_later_interval_sec
                     != config.auto_download_watch_later_interval_sec
                 || current_config.sessdata != config.sessdata,
+            current_config.telemetry_enabled != telemetry_enabled,
         )
     };
+
+    let mut config = config;
+    if config.telemetry_instance_id.trim().is_empty() {
+        let existing_id = config_state.read().telemetry_instance_id.clone();
+        config.telemetry_instance_id = if existing_id.trim().is_empty() {
+            uuid::Uuid::new_v4().to_string()
+        } else {
+            existing_id
+        };
+    }
 
     {
         let mut config_state = config_state.write();
@@ -238,6 +251,13 @@ pub fn save_config(app: AppHandle, config: Config) -> CommandResult<()> {
     if wl_watch_changed {
         app.watch_later_status.lock().enabled = wl_watch_enabled;
         app.watch_later_notify.notify_one();
+    }
+
+    if telemetry_changed {
+        if !telemetry_enabled {
+            crate::telemetry::clear_pending_errors();
+        }
+        crate::telemetry::notify_config_changed();
     }
 
     Ok(())

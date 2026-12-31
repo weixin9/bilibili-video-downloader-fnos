@@ -12,6 +12,7 @@ dist
 dist-fnos
 data
 src-server/target
+telemetry-server/
 *.local
 *.key
 *.crt

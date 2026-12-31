@@ -1,19 +1,45 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { PhFolderOpen } from '@phosphor-icons/vue'
+import { PhCopy, PhFolderOpen } from '@phosphor-icons/vue'
 import { useStore } from '../../../store.ts'
 import { NButton, NIcon, NInput, NInputGroup, NInputGroupLabel, useMessage } from 'naive-ui'
 import ServerDirPickerModal from '../../../components/ServerDirPickerModal.vue'
+import { pickFnosDownloadDir } from '../../../composables/useFnosPicker.ts'
 
 const store = useStore()
 const message = useMessage()
 const pickerShowing = ref(false)
+const fnosPicking = ref(false)
 
-function selectDownloadDir() {
+function openBuiltinPicker() {
   if (store.config === undefined) {
     return
   }
   pickerShowing.value = true
+}
+
+async function selectDownloadDirWithFnos() {
+  if (store.config === undefined || fnosPicking.value) {
+    return
+  }
+  fnosPicking.value = true
+  try {
+    const result = await pickFnosDownloadDir()
+    if (result.status === 'selected') {
+      store.config.download_dir = result.path
+      message.success('已选择下载目录')
+      return
+    }
+    if (result.status === 'cancelled') {
+      return
+    }
+    if (result.reason) {
+      message.info(`${result.reason}，已打开内置目录浏览器`)
+    }
+    pickerShowing.value = true
+  } finally {
+    fnosPicking.value = false
+  }
 }
 
 function handleDirSelected(dir: string) {
@@ -44,12 +70,21 @@ async function copyDownloadDir() {
       size="small"
       readonly
       class="cursor-pointer"
-      @click="selectDownloadDir" />
-    <n-button size="small" @click="selectDownloadDir">浏览</n-button>
-    <n-button class="w-10" size="small" title="复制服务端路径" @click="copyDownloadDir">
+      @click="openBuiltinPicker" />
+    <n-button size="small" :loading="fnosPicking" title="优先调用飞牛系统文件选择器" @click="selectDownloadDirWithFnos">
+      浏览
+    </n-button>
+    <n-button size="small" title="使用内置服务端目录浏览器" @click="openBuiltinPicker">
       <template #icon>
-        <n-icon size="20">
+        <n-icon size="18">
           <PhFolderOpen />
+        </n-icon>
+      </template>
+    </n-button>
+    <n-button class="w-9" size="small" title="复制服务端路径" @click="copyDownloadDir">
+      <template #icon>
+        <n-icon size="18">
+          <PhCopy />
         </n-icon>
       </template>
     </n-button>

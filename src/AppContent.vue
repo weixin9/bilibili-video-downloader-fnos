@@ -17,6 +17,7 @@ import {
   PhCaretRight,
 } from '@phosphor-icons/vue'
 import AboutDialog from './dialogs/AboutDialog.vue'
+import TelemetryPromptDialog from './dialogs/TelemetryPromptDialog.vue'
 import TitleBar from './components/TitleBar.vue'
 import SettingsDialog from './dialogs/SettingsDialog/SettingsDialog.vue'
 import SearchPane from './panes/SearchPane/SearchPane.vue'
@@ -328,6 +329,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
     <SettingsDialog v-model:showing="settingsDialogShowing" />
     <LogDialog v-model:showing="logDialogShowing" />
     <AboutDialog v-model:showing="aboutDialogShowing" />
+    <TelemetryPromptDialog />
   </div>
 </template>
 

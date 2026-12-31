@@ -178,6 +178,18 @@ const favWatchIntervalOptions = [
           :options="favWatchIntervalOptions"
           style="width: 115px" />
       </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <n-tooltip placement="top" trigger="hover">
+          <div>
+            开启后定时将脱敏的错误日志（不含 Cookie/SESSDATA 等隐私信息）上报至 fnbilibili.hwxbox.cn 以协助排查问题
+          </div>
+          <template #trigger>
+            <n-checkbox class="w-fit" v-model:checked="store.config.telemetry_enabled">
+              参与用户体验改进计划（定时上报错误日志）
+            </n-checkbox>
+          </template>
+        </n-tooltip>
+      </div>
     </div>
   </div>
 </template>

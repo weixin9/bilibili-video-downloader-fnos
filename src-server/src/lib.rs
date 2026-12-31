@@ -12,6 +12,7 @@ mod fav_watcher;
 mod logger;
 mod media_probe;
 mod plugin;
+mod telemetry;
 mod types;
 mod utils;
 mod watch_later_watcher;
@@ -154,6 +155,7 @@ pub fn init_app(data_dir: PathBuf) -> eyre::Result<AppHandle> {
 
     fav_watcher::spawn(app.clone());
     watch_later_watcher::spawn(app.clone());
+    telemetry::spawn(app.clone());
 
     Ok(app)
 }
