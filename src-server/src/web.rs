@@ -7,7 +7,8 @@ use axum::{
         DefaultBodyLimit, Multipart, Path, Query, Request, State, WebSocketUpgrade,
         ws::{Message, WebSocket},
     },
-    http::{HeaderValue, StatusCode, Uri, header},
+    http::{HeaderMap, HeaderValue, StatusCode, Uri, header},
+    middleware::{self, Next},
     response::{IntoResponse, Redirect, Response},
     routing::{get, post},
 };
@@ -63,6 +64,53 @@ fn parse_args<T: DeserializeOwned>(body: &[u8]) -> Result<T, Response> {
     })
 }
 
+fn apply_no_store_headers(headers: &mut HeaderMap) {
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-cache, no-store, must-revalidate"),
+    );
+    headers.insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
+    headers.insert(header::EXPIRES, HeaderValue::from_static("0"));
+}
+
+async fn static_cache_control_middleware(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_string();
+    let is_api = path == "/api" || path.starts_with("/api/");
+    let is_hashed_asset = path.starts_with("/assets/");
+
+    let mut resp = next.run(req).await;
+    if is_api {
+        return resp;
+    }
+
+    if is_hashed_asset {
+        if resp.status().is_success() {
+            resp.headers_mut().insert(
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("public, max-age=31536000, immutable"),
+            );
+        } else {
+            apply_no_store_headers(resp.headers_mut());
+        }
+        return resp;
+    }
+
+    // 入口 index.html 及根目录下非哈希资源禁止缓存，避免飞牛 Web 桌面 iframe 窗口复用旧版 HTML
+    let is_html = resp
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|ct| ct.starts_with("text/html"));
+
+    apply_no_store_headers(resp.headers_mut());
+    if is_html || path == "/" || path.ends_with(".html") {
+        resp.headers_mut().remove(header::LAST_MODIFIED);
+        resp.headers_mut().remove(header::ETAG);
+    }
+
+    resp
+}
+
 pub fn build_app(
     app: AppHandle,
     web_dir: Option<PathBuf>,
@@ -84,8 +132,13 @@ pub fn build_app(
 
     let router = if let Some(dir) = web_dir.filter(|d| d.exists()) {
         let index_file = dir.join("index.html");
+        let assets_dir = dir.join("assets");
+        let serve_assets = ServeDir::new(assets_dir);
         let serve_dir = ServeDir::new(&dir).fallback(ServeFile::new(index_file));
-        api_router.fallback_service(serve_dir)
+        api_router
+            .nest_service("/assets", serve_assets)
+            .fallback_service(serve_dir)
+            .layer(middleware::from_fn(static_cache_control_middleware))
     } else {
         api_router.fallback(|| async {
             (
@@ -118,7 +171,9 @@ pub fn build_app(
                         Some(q) => format!("{prefix}/?{q}"),
                         None => format!("{prefix}/"),
                     };
-                    return Ok::<_, Infallible>(Redirect::temporary(&target).into_response());
+                    let mut resp = Redirect::temporary(&target).into_response();
+                    apply_no_store_headers(resp.headers_mut());
+                    return Ok::<_, Infallible>(resp);
                 }
 
                 if let Some(stripped) = path.strip_prefix(&prefix)

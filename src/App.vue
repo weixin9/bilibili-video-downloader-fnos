@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import AppContent from './AppContent.vue'
+import { commands } from './bindings.ts'
 import {
   darkTheme,
   GlobalThemeOverrides,
@@ -16,6 +17,39 @@ import {
 import { useTheme } from './composables/useTheme.ts'
 
 const { isDark } = useTheme()
+
+const CACHE_BUST_VER_KEY = 'bvd_cache_bust_ver'
+
+onMounted(async () => {
+  try {
+    const info = await commands.getServerInfo()
+    const serverVer = info.version?.trim()
+    if (!serverVer) {
+      return
+    }
+    if (serverVer === import.meta.env.VITE_APP_VERSION) {
+      sessionStorage.removeItem(CACHE_BUST_VER_KEY)
+      const currentUrl = new URL(window.location.href)
+      if (currentUrl.searchParams.has('_v') || currentUrl.searchParams.has('_t')) {
+        currentUrl.searchParams.delete('_v')
+        currentUrl.searchParams.delete('_t')
+        window.history.replaceState(null, '', currentUrl.toString())
+      }
+      return
+    }
+    // 若飞牛 Web 桌面 iframe 窗口仍命中了旧版缓存的 index.html，主动绕过缓存拉取新入口并刷新
+    if (sessionStorage.getItem(CACHE_BUST_VER_KEY) === serverVer) {
+      return
+    }
+    sessionStorage.setItem(CACHE_BUST_VER_KEY, serverVer)
+    await fetch(window.location.pathname, { cache: 'reload', credentials: 'same-origin' }).catch(() => {})
+    const nextUrl = new URL(window.location.href)
+    nextUrl.searchParams.set('_v', serverVer)
+    window.location.replace(nextUrl.toString())
+  } catch {
+    // ignore transient startup network error
+  }
+})
 
 const baseThemeOverrides: GlobalThemeOverrides = {
   common: {

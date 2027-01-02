@@ -30,6 +30,7 @@ APP_VERSION="$(grep -E '^version[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head 
 
 if [ -n "$APP_VERSION" ]; then
     sed -i -E "0,/^version[[:space:]]*=[[:space:]]*\".*\"/s//version = \"$APP_VERSION\"/" "$ROOT_DIR/src-server/Cargo.toml"
+    sed -i -E "0,/\"version\"[[:space:]]*:[[:space:]]*\".*\"/s//\"version\": \"$APP_VERSION\"/" "$ROOT_DIR/package.json"
 fi
 
 echo "[1/4] Building frontend ($PKG_ARCH_TAG, v${APP_VERSION:-unknown})..."
