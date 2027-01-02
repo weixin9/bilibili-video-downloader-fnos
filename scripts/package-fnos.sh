@@ -24,7 +24,15 @@ case "$TARGET_ARCH_RAW" in
         ;;
 esac
 
-echo "[1/4] Building frontend ($PKG_ARCH_TAG)..."
+APP_NAME="$(grep -E '^appname[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2- | tr -d '[:space:]')"
+APP_NAME="${APP_NAME:-bilibili-video-downloader}"
+APP_VERSION="$(grep -E '^version[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2- | tr -d '[:space:]')"
+
+if [ -n "$APP_VERSION" ]; then
+    sed -i -E "0,/^version[[:space:]]*=[[:space:]]*\".*\"/s//version = \"$APP_VERSION\"/" "$ROOT_DIR/src-server/Cargo.toml"
+fi
+
+echo "[1/4] Building frontend ($PKG_ARCH_TAG, v${APP_VERSION:-unknown})..."
 pnpm install --frozen-lockfile
 pnpm build
 
@@ -56,9 +64,6 @@ else
 fi
 
 echo "[3/4] Staging fnOS package ($PKG_ARCH_TAG)..."
-APP_NAME="$(grep -E '^appname[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')"
-APP_NAME="${APP_NAME:-bilibili-video-downloader}"
-APP_VERSION="$(grep -E '^version[[:space:]]*=' "$ROOT_DIR/fnos/manifest" | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')"
 STAGE_DIR="$ROOT_DIR/dist-fnos/$APP_NAME"
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR"

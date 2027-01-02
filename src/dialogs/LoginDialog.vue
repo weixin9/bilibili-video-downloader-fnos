@@ -121,7 +121,9 @@ function handleQrcodeStatus() {
               二维码状态：{{ qrcodeStatus?.message }}
               <n-qr-code
                 v-if="qrcodeData !== undefined"
-                class="mx-auto my-4"
+                class="mx-auto my-4 bg-white rounded-lg p-2"
+                color="#000000"
+                background-color="#FFFFFF"
                 error-correction-level="H"
                 :size="isMobile ? 220 : 360"
                 :value="qrcodeData.url"

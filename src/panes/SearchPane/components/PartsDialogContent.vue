@@ -37,9 +37,7 @@ function handleDownloadClick(aid: number, cid: number, event: MouseEvent) {
     </div>
     <div class="flex flex-col gap-1 overflow-auto mt-2">
       <div v-for="page in pages" class="whitespace-nowrap flex" :key="page.cid">
-        <ColorfulTag class="bg-violet-2 truncate" :title="page.part" color="violet">
-          P{{ page.page }} {{ page.part }}
-        </ColorfulTag>
+        <ColorfulTag class="truncate" :title="page.part" color="violet">P{{ page.page }} {{ page.part }}</ColorfulTag>
         <n-button
           class="ml-2"
           size="tiny"

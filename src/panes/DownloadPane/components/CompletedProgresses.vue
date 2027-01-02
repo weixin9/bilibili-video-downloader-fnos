@@ -156,7 +156,7 @@ defineExpose({
   <div class="h-full flex flex-col overflow-auto">
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div class="completed-progresses-selection-container h-full flex flex-col px-2" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
 
       <DownloadProgress
         v-for="[taskId, p] in currentPageProgresses"
@@ -183,6 +183,7 @@ defineExpose({
 }
 
 .completed-progresses-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>

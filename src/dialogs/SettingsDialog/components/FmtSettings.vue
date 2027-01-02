@@ -73,7 +73,9 @@ function AvailableFmtFields() {
             default: () => (
               <div class="text-xs">
                 <span>示例：</span>
-                <span class="rounded bg-gray-300 px-1 select-all font-mono">{'{episode_order:0>4}'}</span>
+                <span class="rounded bg-gray-300 dark:bg-zinc-700 px-1 select-all font-mono">
+                  {'{episode_order:0>4}'}
+                </span>
                 <span>表示用0补齐4位，</span>
                 <span class="mr-2">例如 13 &rarr; 0013</span>
               </div>
@@ -94,7 +96,7 @@ function AvailableFmtFields() {
             default: () => (
               <div class="text-xs">
                 <span>示例：</span>
-                <span class="rounded bg-gray-300 px-1 select-all font-mono">{'{part_order:0>4}'}</span>
+                <span class="rounded bg-gray-300 dark:bg-zinc-700 px-1 select-all font-mono">{'{part_order:0>4}'}</span>
                 <span>表示用0补齐4位，</span>
                 <span class="mr-2">例如 13 &rarr; 0013</span>
               </div>

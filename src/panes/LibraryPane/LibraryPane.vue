@@ -653,8 +653,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-full flex flex-col overflow-hidden bg-white select-text">
-    <div class="flex flex-wrap items-center gap-2 p-2 border-b border-solid border-gray-200 bg-[#FAFAFA] flex-shrink-0">
+  <div class="h-full flex flex-col overflow-hidden bg-white dark:bg-[#101014] select-text">
+    <div
+      class="flex flex-wrap items-center gap-2 p-2 border-b border-solid border-gray-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#18181C] flex-shrink-0">
       <div class="flex items-center gap-1">
         <n-button size="small" :type="viewMode === 'videos' ? 'primary' : 'default'" @click="viewMode = 'videos'">
           <template #icon>
@@ -713,12 +714,14 @@ onUnmounted(() => {
             <div
               v-for="item in videos"
               :key="item.rel_path"
-              class="rounded-lg border border-solid overflow-hidden flex flex-col transition-shadow hover:shadow-md bg-white max-md:flex-row"
+              class="rounded-lg border border-solid overflow-hidden flex flex-col transition-shadow hover:shadow-md bg-white dark:bg-[#18181C] max-md:flex-row"
               :class="
-                activePreview?.rel_path === item.rel_path ? 'border-sky-500 ring-1 ring-sky-400' : 'border-gray-200'
+                activePreview?.rel_path === item.rel_path
+                  ? 'border-sky-500 ring-1 ring-sky-400'
+                  : 'border-gray-200 dark:border-zinc-800'
               ">
               <div
-                class="relative aspect-video bg-gray-100 flex items-center justify-center cursor-pointer overflow-hidden group max-md:w-40 max-md:shrink-0 max-md:self-start"
+                class="relative aspect-video bg-gray-100 dark:bg-zinc-800/80 flex items-center justify-center cursor-pointer overflow-hidden group max-md:w-40 max-md:shrink-0 max-md:self-start"
                 @click="openPreviewFromVideo(item)">
                 <img
                   v-if="item.cover_rel_path"
@@ -751,7 +754,7 @@ onUnmounted(() => {
 
               <div class="p-2.5 flex flex-col gap-1 flex-1 max-md:min-w-0 max-md:p-2">
                 <div
-                  class="font-bold text-sm line-clamp-2 cursor-pointer hover:text-sky-600"
+                  class="font-bold text-sm line-clamp-2 cursor-pointer hover:text-sky-600 dark:hover:text-sky-400"
                   :title="item.name"
                   @click="openPreviewFromVideo(item)">
                   {{ item.name }}
@@ -811,9 +814,10 @@ onUnmounted(() => {
             <div
               v-for="dir in filteredFolders"
               :key="dir.rel_path"
-              class="flex items-center gap-2.5 p-2 rounded-lg border border-solid border-gray-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition-colors group"
+              class="flex items-center gap-2.5 p-2 rounded-lg border border-solid border-gray-200 dark:border-zinc-800 dark:bg-[#18181C] hover:border-sky-400 hover:bg-sky-50/50 dark:hover:bg-sky-500/10 cursor-pointer transition-colors group"
               @click="loadDir(dir.rel_path)">
-              <div class="w-16 h-10 rounded overflow-hidden bg-gray-100 flex items-center justify-center flex-shrink-0">
+              <div
+                class="w-16 h-10 rounded overflow-hidden bg-gray-100 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0">
                 <img
                   v-if="dir.cover_rel_path"
                   :src="getDownloadedFileUrl(dir.cover_rel_path, false)"
@@ -842,11 +846,11 @@ onUnmounted(() => {
 
           <div
             v-if="filteredFiles.length > 0"
-            class="border border-solid border-gray-200 rounded-lg divide-y divide-gray-100">
+            class="border border-solid border-gray-200 dark:border-zinc-800 rounded-lg divide-y divide-gray-100 dark:divide-zinc-800">
             <div
               v-for="file in filteredFiles"
               :key="file.rel_path"
-              class="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 max-md:flex-wrap max-md:gap-y-1">
+              class="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 max-md:flex-wrap max-md:gap-y-1">
               <n-icon
                 size="20"
                 class="flex-shrink-0"
@@ -1027,8 +1031,9 @@ onUnmounted(() => {
             </span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-solid border-gray-100">
-            <span class="text-xs text-gray-500 truncate flex-1" :title="activePreview.rel_path">
+          <div
+            class="flex flex-wrap items-center gap-2 pt-1 border-t border-solid border-gray-100 dark:border-zinc-800">
+            <span class="text-xs text-gray-500 dark:text-gray-400 truncate flex-1" :title="activePreview.rel_path">
               {{ activePreview.rel_path }}
             </span>
             <n-button size="tiny" secondary @click="jumpToFolder(activePreview.dir_rel_path)">
@@ -1062,11 +1067,11 @@ onUnmounted(() => {
 
           <div v-if="activePreview.sibling_files.length > 1" class="flex flex-col gap-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs text-gray-500">
+              <span class="text-xs text-gray-500 dark:text-gray-400">
                 同目录文件 ({{ filteredSiblingFiles.length }}/{{ activePreview.sibling_files.length }}):
               </span>
               <n-checkbox v-model:checked="siblingVideosOnly" size="small">
-                <span class="text-xs text-gray-600">仅展示视频文件</span>
+                <span class="text-xs text-gray-600 dark:text-gray-300">仅展示视频文件</span>
               </n-checkbox>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -1076,10 +1081,12 @@ onUnmounted(() => {
                 :key="sf.rel_path"
                 class="inline-flex items-center gap-1 rounded border border-solid px-1.5 py-0.5 text-xs"
                 :class="
-                  sf.rel_path === activePreview.rel_path ? 'border-sky-400 bg-sky-50' : 'border-gray-200 bg-white'
+                  sf.rel_path === activePreview.rel_path
+                    ? 'border-sky-400 bg-sky-50 dark:bg-sky-500/20'
+                    : 'border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/80'
                 ">
                 <span
-                  class="cursor-pointer hover:text-sky-600 max-w-44 truncate"
+                  class="cursor-pointer hover:text-sky-600 dark:hover:text-sky-400 max-w-44 truncate"
                   :title="sf.name"
                   @click="
                     sf.is_video || sf.is_audio || sf.is_image || sf.is_text
@@ -1091,7 +1098,7 @@ onUnmounted(() => {
                 <a
                   :href="getDownloadedFileUrl(sf.rel_path, true)"
                   :download="sf.name"
-                  class="text-gray-500 hover:text-sky-600 flex items-center"
+                  class="text-gray-500 dark:text-gray-400 hover:text-sky-600 dark:hover:text-sky-400 flex items-center"
                   title="下载到本地">
                   <n-icon size="14"><PhDownloadSimple /></n-icon>
                 </a>
@@ -1112,7 +1119,7 @@ onUnmounted(() => {
         <div class="flex flex-col gap-3">
           <div class="text-sm">
             确定要永久删除服务端{{ deleteTarget.is_dir ? '文件夹' : '文件' }}
-            <span class="font-bold text-red-600 break-all">「{{ deleteTarget.name }}」</span>
+            <span class="font-bold text-red-600 dark:text-red-400 break-all">「{{ deleteTarget.name }}」</span>
             吗？{{ deleteTarget.is_dir ? '文件夹内所有文件都将被删除，' : '' }}此操作不可恢复。
           </div>
 

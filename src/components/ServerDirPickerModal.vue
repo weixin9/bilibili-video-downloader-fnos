@@ -101,12 +101,12 @@ function handleConfirm() {
         </n-input-group>
 
         <n-spin :show="loading">
-          <div class="border border-solid border-gray-200 rounded max-h-60 overflow-auto p-1">
+          <div class="border border-solid border-gray-200 dark:border-zinc-700 rounded max-h-60 overflow-auto p-1">
             <n-empty v-if="!listing || listing.entries.length === 0" description="此目录下没有子文件夹" class="py-6" />
             <div
               v-for="entry in listing?.entries ?? []"
               :key="entry.path"
-              class="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-sky-50"
+              class="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-sky-50 dark:hover:bg-sky-500/15"
               @click="loadDir(entry.path)">
               <n-icon size="18" class="text-sky-500"><PhFolder weight="fill" /></n-icon>
               <span class="truncate text-sm">{{ entry.name }}</span>

@@ -147,7 +147,7 @@ async function downloadCheckedEpisodes() {
     <div
       class="normal-season-panel-selection-container flex flex-col flex-1 px-2 pt-0 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">
         左键拖动进行框选，右键打开菜单，滚轮可以滚动底部的标签
       </div>
       <div class="flex flex-wrap gap-2">
@@ -156,7 +156,10 @@ async function downloadCheckedEpisodes() {
           v-for="ep in currentSection.episodes"
           :key="ep.aid"
           :data-key="ep.aid"
-          :class="['selectable', selectedIds.has(ep.aid) ? 'selected shadow-md' : 'hover:bg-gray-1']"
+          :class="[
+            'selectable',
+            selectedIds.has(ep.aid) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6',
+          ]"
           :search-result="normalResult"
           :episode="ep"
           :episode-type="'NormalSeason'"
@@ -208,7 +211,7 @@ async function downloadCheckedEpisodes() {
 
 <style scoped>
 .normal-season-panel-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
 }
 
 :deep(.n-tabs-nav__suffix) {

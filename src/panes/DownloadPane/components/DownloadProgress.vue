@@ -143,8 +143,8 @@ function handleModifyClick() {
 
 <template>
   <div
-    class="selectable p-2 mb-2 rounded-lg flex flex-col border border-solid border-gray-2 max-md:mb-1.5"
-    :class="selectedIds.has(p.task_id) ? 'selected shadow-md' : 'hover:bg-gray-1'"
+    class="selectable p-2 mb-2 rounded-lg flex flex-col border border-solid border-gray-2 dark:border-zinc-800 max-md:mb-1.5"
+    :class="selectedIds.has(p.task_id) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6'"
     @contextmenu="handleProgressContextMenu"
     @dblclick="handleProgressDoubleClick">
     <div class="flex gap-2">
@@ -166,7 +166,7 @@ function handleModifyClick() {
 
         <ColorfulTag
           color="violet"
-          class="bg-violet-2 w-fit font-bold line-clamp-1"
+          class="w-fit font-bold line-clamp-1"
           v-if="p.part_title !== null"
           :title="p.part_title">
           P{{ p.part_order }} {{ p.part_title }}

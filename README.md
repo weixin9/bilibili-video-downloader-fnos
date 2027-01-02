@@ -80,9 +80,11 @@ cargo run --release --manifest-path src-server/Cargo.toml -- --listen 127.0.0.1:
 - `--data-dir <DIR>` / `APP_DATA_DIR`：配置、数据库、日志与插件持久化目录
 - `--base-path <PREFIX>` / `APP_BASE_PATH`：反向代理路由前缀（如 `/app/bilibili-video-downloader`）
 
-### 3. 打包飞牛 fnOS `.fpk`
+### 3. 打包飞牛 fnOS `.fpk` 与自动发版
 
-在 Linux 环境下执行（或使用仓库自带的 GitHub Actions 工作流 [build-fpk.yml](.github/workflows/build-fpk.yml) 手动触发 / 打 `v*` 标签同时自动构建 `x86_64` 与 `arm64` 双架构安装包）：
+推送代码到 `main` 分支（或推送 `v*` 标签 / 手动触发）后，仓库自带的 GitHub Actions 工作流 [build-fpk.yml](.github/workflows/build-fpk.yml) 会自动读取 [fnos/manifest](fnos/manifest) 中的 `version` 与 `changelog`，同时构建 `x86_64` 与 `arm64` 双架构 `.fpk` 安装包，并自动创建/更新对应的 GitHub Release（含 SHA256 校验文件）。
+
+也可以在本地 Linux 环境下手动执行打包：
 
 ```bash
 # 构建 x86_64 版 .fpk
@@ -92,7 +94,7 @@ bash scripts/package-fnos.sh x86_64
 bash scripts/package-fnos.sh arm64
 ```
 
-打包产物将输出到 `dist-fnos/out/`（如 `bilibili-video-downloader-v1.0.2-x86_64.fpk` 与 `bilibili-video-downloader-v1.0.2-arm64.fpk`）。若需为上架飞牛应用商店签名打包，请在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中配置 `FNOS_DEV_KEY`（`developer.key` 全文）与 `FNOS_DEV_CRT`（`developer.crt` 全文）。
+打包产物将输出到 `dist-fnos/out/`（如 `bilibili-video-downloader-v1.0.3-x86_64.fpk` 与 `bilibili-video-downloader-v1.0.3-arm64.fpk`）。若需为上架飞牛应用商店签名打包，请在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 中配置 `FNOS_DEV_KEY`（`developer.key` 全文）与 `FNOS_DEV_CRT`（`developer.crt` 全文）。
 
 ---
 

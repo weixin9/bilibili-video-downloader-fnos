@@ -171,7 +171,7 @@ function useBangumiFollowCard(
     <div
       class="bangumi-follow-panel-selection-container flex flex-col flex-1 px-2 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <BangumiFollowCard
           v-for="ep in bangumiFollowInfo.list"
@@ -180,7 +180,7 @@ function useBangumiFollowCard(
           :data-key="ep.season_id"
           :class="[
             'selectable border border-solid border-transparent',
-            selectedIds.has(ep.season_id) ? 'selected shadow-md' : 'hover:bg-gray-1',
+            selectedIds.has(ep.season_id) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6',
           ]"
           :ep="ep"
           :download-episode="downloadEpisode"
@@ -223,6 +223,7 @@ function useBangumiFollowCard(
 
 <style scoped>
 .bangumi-follow-panel-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>

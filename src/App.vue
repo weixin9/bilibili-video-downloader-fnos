@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppContent from './AppContent.vue'
 import {
+  darkTheme,
   GlobalThemeOverrides,
   zhCN,
   dateZhCN,
   NConfigProvider,
   NDialogProvider,
+  NGlobalStyle,
   NModalProvider,
   NNotificationProvider,
   NMessageProvider,
 } from 'naive-ui'
+import { useTheme } from './composables/useTheme.ts'
 
-const themeOverrides: GlobalThemeOverrides = {
+const { isDark } = useTheme()
+
+const baseThemeOverrides: GlobalThemeOverrides = {
   common: {
     primaryColor: '#0EA5E9',
     primaryColorHover: '#36BFF5',
@@ -20,14 +26,6 @@ const themeOverrides: GlobalThemeOverrides = {
     borderRadius: '4px',
     borderRadiusSmall: '3px',
     heightMedium: '32px',
-  },
-  Tabs: {
-    tabGapSmallLine: '10px',
-    tabPaddingSmallLine: '6px 8px',
-    tabTextColorActiveSegment: '#00AEECFF',
-    tabTextColorHoverSegment: '#00AEECFF',
-    tabColorSegment: '#DFF6FDFF',
-    colorSegment: '#FFFFFFFF',
   },
   Button: {
     paddingSmall: '0 8px',
@@ -45,10 +43,58 @@ const themeOverrides: GlobalThemeOverrides = {
     optionHeightMedium: '28px',
   },
 }
+
+const lightThemeOverrides: GlobalThemeOverrides = {
+  ...baseThemeOverrides,
+  Input: {
+    color: '#FFFFFF',
+    colorFocus: '#FFFFFF',
+  },
+  Tabs: {
+    tabGapSmallLine: '10px',
+    tabPaddingSmallLine: '6px 8px',
+    tabTextColorActiveSegment: '#00AEECFF',
+    tabTextColorHoverSegment: '#00AEECFF',
+    tabColorSegment: '#DFF6FDFF',
+    colorSegment: '#FFFFFFFF',
+  },
+}
+
+const darkThemeOverrides: GlobalThemeOverrides = {
+  ...baseThemeOverrides,
+  common: {
+    ...baseThemeOverrides.common,
+    bodyColor: '#101014',
+    cardColor: '#18181C',
+    modalColor: '#222228',
+    popoverColor: '#2A2A32',
+  },
+  Input: {
+    color: '#222228',
+    colorFocus: '#222228',
+  },
+  Tabs: {
+    tabGapSmallLine: '10px',
+    tabPaddingSmallLine: '6px 8px',
+    tabTextColorActiveSegment: '#38BDF8',
+    tabTextColorHoverSegment: '#38BDF8',
+    tabColorSegment: 'rgba(14, 165, 233, 0.22)',
+    colorSegment: '#1A1A20',
+  },
+}
+
+const activeThemeOverrides = computed<GlobalThemeOverrides>(() =>
+  isDark.value ? darkThemeOverrides : lightThemeOverrides,
+)
 </script>
 
 <template>
-  <n-config-provider :theme-overrides="themeOverrides" :locale="zhCN" :date-locale="dateZhCN">
+  <n-config-provider
+    :theme="isDark ? darkTheme : null"
+    :theme-overrides="activeThemeOverrides"
+    :locale="zhCN"
+    :date-locale="dateZhCN">
+    <n-global-style />
     <n-dialog-provider>
       <n-modal-provider>
         <n-notification-provider placement="bottom-right" :max="3">
@@ -62,10 +108,28 @@ const themeOverrides: GlobalThemeOverrides = {
 </template>
 
 <style>
+:root {
+  --bvd-selected-bg: rgb(204, 232, 255);
+  --bvd-selected-border: rgba(14, 165, 233, 0.35);
+}
+
+html.dark {
+  --bvd-selected-bg: rgba(14, 165, 233, 0.24);
+  --bvd-selected-border: rgba(56, 189, 248, 0.5);
+}
+
 html,
 body {
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
+  background-color: #ffffff;
+  color: #1f2328;
+}
+
+html.dark,
+html.dark body {
+  background-color: #101014;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 @media (hover: none) and (pointer: coarse) {

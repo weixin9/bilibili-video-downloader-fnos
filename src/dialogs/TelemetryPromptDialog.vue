@@ -26,15 +26,16 @@ function choose(enabled: boolean) {
 <template>
   <n-modal v-model:show="showing" :mask-closable="false">
     <n-dialog :showIcon="false" title="用户体验改进计划" style="width: 460px; max-width: 92vw" @close="choose(false)">
-      <div class="flex flex-col gap-3 text-sm leading-relaxed text-gray-700">
+      <div class="flex flex-col gap-3 text-sm leading-relaxed text-gray-700 dark:text-gray-200">
         <p class="m-0">
           为了帮助我们更快定位并修复问题，是否愿意开启「用户体验改进计划」？开启后，应用会定时将脱敏后的
           <strong>ERROR 级别错误日志</strong>
           上报至
-          <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">fnbilibili.hwxbox.cn</code>
+          <code class="text-xs bg-gray-100 dark:bg-white/10 px-1 py-0.5 rounded">fnbilibili.hwxbox.cn</code>
           。
         </p>
-        <div class="bg-gray-100 rounded-lg p-3 text-xs text-gray-600 flex flex-col gap-1">
+        <div
+          class="bg-gray-100 dark:bg-white/6 rounded-lg p-3 text-xs text-gray-600 dark:text-gray-300 flex flex-col gap-1">
           <div>• 上报内容：错误日志、应用版本、系统与架构、随机生成的匿名实例 ID</div>
           <div>• 不会上报：SESSDATA、Cookie、账号信息、授权令牌（发送前自动脱敏）</div>
           <div>• 你随时可以在「设置 → 下载内容 → 其他」中开启或关闭此选项</div>

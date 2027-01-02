@@ -21,7 +21,7 @@ async function downloadEpisode() {
   <div class="flex flex-col h-full gap-2 select-none">
     <div class="px-2 mt-2">
       <EpisodeCard
-        class="border border-solid border-gray-2"
+        class="border border-solid border-gray-2 dark:border-zinc-800"
         :search-result="normalResult"
         :episode="normalResult"
         :episode-type="'NormalSingle'"

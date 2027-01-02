@@ -1,10 +1,25 @@
-name: Build fnOS FPK
+name: Build and Release fnOS FPK
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "构建完成后自动发布到 GitHub Release"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: fnos-fpk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build-fpk:
@@ -23,7 +38,8 @@ jobs:
             rust_target: aarch64-unknown-linux-gnu
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install system build dependencies
         run: |
@@ -66,25 +82,28 @@ jobs:
         with:
           name: ${{ matrix.artifact_name }}
           path: dist-fnos/out/*.fpk
+          if-no-files-found: error
 
   release:
     needs: build-fpk
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name != 'workflow_dispatch' || inputs.publish_release
     runs-on: ubuntu-22.04
     permissions:
       contents: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download all .fpk artifacts
         uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
 
-      - name: Create GitHub Release on tag
-        uses: softprops/action-gh-release@v2
+      - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          files: artifacts/*.fpk
-          draft: true
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/publish-release.sh artifacts

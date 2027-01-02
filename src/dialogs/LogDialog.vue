@@ -154,13 +154,13 @@ onMounted(async () => {
       description: () => (
         <>
           <div>
-            点击右上角的 <span class="bg-gray-2 px-1">日志</span> 按钮
+            点击右上角的 <span class="bg-gray-2 dark:bg-white/15 px-1 rounded">日志</span> 按钮
           </div>
           <div>
-            里边有 <span class="bg-gray-2 px-1">打开日志目录</span> 按钮
+            里边有 <span class="bg-gray-2 dark:bg-white/15 px-1 rounded">打开日志目录</span> 按钮
           </div>
           <div>
-            你也可以在里边取消勾选 <span class="bg-gray-2 px-1">输出文件日志</span>
+            你也可以在里边取消勾选 <span class="bg-gray-2 dark:bg-white/15 px-1 rounded">输出文件日志</span>
           </div>
           <div>这样将不再产生文件日志</div>
         </>
@@ -552,12 +552,13 @@ const LogRecordComponent = defineComponent({
       style="width: 560px; max-width: 95vw"
       @close="logFilesModalShowing = false">
       <n-spin :show="logFilesLoading">
-        <div class="border border-solid border-gray-200 rounded max-h-80 overflow-auto divide-y divide-gray-100">
+        <div
+          class="border border-solid border-gray-200 dark:border-zinc-700 rounded max-h-80 overflow-auto divide-y divide-gray-100 dark:divide-zinc-800">
           <n-empty v-if="logFiles.length === 0" description="暂无日志文件" class="py-8" />
           <div
             v-for="file in logFiles"
             :key="file.name"
-            class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-sky-50 cursor-pointer"
+            class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-sky-50 dark:hover:bg-sky-500/15 cursor-pointer"
             @click="selectLogFile(file.name)">
             <span class="truncate flex-1" :title="file.name">{{ file.name }}</span>
             <n-tag size="tiny" :bordered="false">{{ formatBytes(file.size) }}</n-tag>

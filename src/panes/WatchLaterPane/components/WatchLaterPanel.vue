@@ -205,7 +205,7 @@ function useWatchLaterCard(
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div
       v-if="store.config !== undefined"
-      class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-solid border-gray-200 bg-[#F9FAFB] text-xs">
+      class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-solid border-gray-200 dark:border-zinc-800 bg-[#F9FAFB] dark:bg-[#18181C] text-xs">
       <div class="flex items-center gap-2">
         <n-switch v-model:value="store.config.auto_download_watch_later_enabled" size="small" />
         <span class="font-bold text-sm">新增稍后再看自动下载</span>
@@ -221,13 +221,15 @@ function useWatchLaterCard(
         <n-tag v-if="watchStatus" size="small" type="info" :bordered="false">
           已自动入队 {{ watchStatus.total_auto_downloaded }} 个
         </n-tag>
-        <span v-if="watchStatus?.last_check_ts" class="text-gray-500">
+        <span v-if="watchStatus?.last_check_ts" class="text-gray-500 dark:text-gray-400">
           上次检查:
           <n-time unix :time="watchStatus.last_check_ts" type="relative" />
         </span>
         <n-tag v-if="watchStatus?.last_error" size="small" type="error" :title="watchStatus.last_error">检查异常</n-tag>
       </template>
-      <span v-else class="text-gray-500">开启后仅自动下载后续新加入「稍后再看」的视频（不回溯旧列表）</span>
+      <span v-else class="text-gray-500 dark:text-gray-400">
+        开启后仅自动下载后续新加入「稍后再看」的视频（不回溯旧列表）
+      </span>
 
       <div class="ml-auto flex items-center gap-1.5">
         <n-tag
@@ -250,7 +252,7 @@ function useWatchLaterCard(
     <div
       class="watch-later-panel-selection-container flex flex-col flex-1 px-2 overflow-auto"
       @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="media in watchLaterInfo.list" :key="media.aid">
           <WatchLaterCard
@@ -259,7 +261,7 @@ function useWatchLaterCard(
             :data-key="media.aid"
             :class="[
               'selectable border border-solid border-transparent',
-              selectedIds.has(media.aid) ? 'selected shadow-md' : 'hover:bg-gray-1',
+              selectedIds.has(media.aid) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6',
             ]"
             :media="media"
             :download-episode="downloadEpisode"
@@ -269,7 +271,7 @@ function useWatchLaterCard(
             :search="searchPaneRef?.search" />
           <WatchLaterCard
             v-else
-            class="border border-solid border-transparent hover:border-gray-3"
+            class="border border-solid border-transparent hover:border-gray-3 dark:hover:border-zinc-700"
             :media="media"
             :search="searchPaneRef?.search" />
         </template>
@@ -315,7 +317,7 @@ function useWatchLaterCard(
               style="width: 160px" />
           </div>
 
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-500 dark:text-gray-400">
             开启后会在后台定时拉取「稍后再看」列表，仅自动下载后续新增的普通视频或番剧，不会下载开启前已存在的旧列表。
           </div>
 
@@ -330,6 +332,7 @@ function useWatchLaterCard(
 
 <style scoped>
 .watch-later-panel-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>

@@ -28,20 +28,22 @@ onMounted(async () => {
           <div class="mt-1">你的支持是我持续更新维护的动力🙏</div>
         </div>
         <div class="flex flex-col w-full gap-row-3 px-6 max-md:px-1">
-          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
-            <span class="text-gray-500">软件版本</span>
-            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.2' }} (NAS WebUI)</div>
+          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg">
+            <span class="text-gray-500 dark:text-gray-400">软件版本</span>
+            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.3' }} (NAS WebUI)</div>
           </div>
-          <div v-if="serverInfo" class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
-            <span class="text-gray-500">运行环境</span>
+          <div
+            v-if="serverInfo"
+            class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg">
+            <span class="text-gray-500 dark:text-gray-400">运行环境</span>
             <div class="font-medium">{{ serverInfo.os }} / {{ serverInfo.arch }}</div>
           </div>
-          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg">
-            <span class="text-gray-500">开源地址</span>
+          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg">
+            <span class="text-gray-500 dark:text-gray-400">开源地址</span>
             <n-a href="https://github.com/weixin9/bilibili-video-downloader-fnos" target="_blank">GitHub</n-a>
           </div>
-          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg gap-2">
-            <span class="text-gray-500 shrink-0">原项目</span>
+          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg gap-2">
+            <span class="text-gray-500 dark:text-gray-400 shrink-0">原项目</span>
             <n-a
               href="https://github.com/lanyeeee/bilibili-video-downloader"
               target="_blank"
@@ -49,8 +51,8 @@ onMounted(async () => {
               lanyeeee/bilibili-video-downloader
             </n-a>
           </div>
-          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 rounded-lg gap-2">
-            <span class="text-gray-500 shrink-0">问题反馈</span>
+          <div class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg gap-2">
+            <span class="text-gray-500 dark:text-gray-400 shrink-0">问题反馈</span>
             <div class="flex items-center gap-3">
               <n-a href="https://github.com/weixin9/bilibili-video-downloader-fnos/issues" target="_blank">
                 GitHub Issues
@@ -78,8 +80,10 @@ onMounted(async () => {
   <n-modal v-model:show="qrModalShowing">
     <n-dialog :showIcon="false" title="QQ 交流群" style="width: 340px; max-width: 92vw" @close="qrModalShowing = false">
       <div class="flex flex-col items-center gap-3">
-        <img :src="qqGroupQr" alt="QQ 交流群二维码" class="w-full max-w-68 rounded-lg object-contain" />
-        <span class="text-xs text-gray-500 text-center">使用手机 QQ 扫码或长按保存二维码加入交流群</span>
+        <img :src="qqGroupQr" alt="QQ 交流群二维码" class="w-full max-w-68 rounded-lg object-contain bg-white p-1" />
+        <span class="text-xs text-gray-500 dark:text-gray-400 text-center">
+          使用手机 QQ 扫码或长按保存二维码加入交流群
+        </span>
       </div>
     </n-dialog>
   </n-modal>

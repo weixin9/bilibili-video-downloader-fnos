@@ -85,7 +85,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
 </script>
 
 <template>
-  <div class="app-root flex flex-col">
+  <div class="app-root flex flex-col bg-white dark:bg-[#101014] text-gray-900 dark:text-gray-100">
     <TitleBar />
 
     <div
@@ -93,12 +93,12 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
       class="flex-1 min-h-0 w-full flex max-md:flex-col overflow-hidden select-none">
       <div
         v-if="!isMobile"
-        class="flex flex-col px-1 box-border border-r-solid border-r-1 border-r-[#DADADA] bg-[#F9F9F9] flex-shrink-0 overflow-y-auto">
+        class="flex flex-col px-1 box-border border-r-solid border-r-1 border-r-[#DADADA] dark:border-r-[#2D2D33] bg-[#F9F9F9] dark:bg-[#18181C] flex-shrink-0 overflow-y-auto">
         <n-tooltip placement="right" trigger="hover" :show-arrow="false">
           搜索
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'search'"
               :class="{ 'text-sky-5': store.currentNavName === 'search' }">
               <PhMagnifyingGlass :weight="store.currentNavName === 'search' ? 'fill' : 'regular'" size="28" />
@@ -110,7 +110,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           收藏夹
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'fav'"
               :class="{ 'text-sky-5': store.currentNavName === 'fav' }">
               <PhStar :weight="store.currentNavName === 'fav' ? 'fill' : 'regular'" size="28" />
@@ -122,7 +122,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           历史记录
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'history'"
               :class="{ 'text-sky-5': store.currentNavName === 'history' }">
               <PhClock :weight="store.currentNavName === 'history' ? 'fill' : 'regular'" size="28" />
@@ -134,7 +134,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           追番追剧
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'bangumi_follow'"
               :class="{ 'text-sky-5': store.currentNavName === 'bangumi_follow' }">
               <PhHeart :weight="store.currentNavName === 'bangumi_follow' ? 'fill' : 'regular'" size="28" />
@@ -146,7 +146,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           稍后再看
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'watch_later'"
               :class="{ 'text-sky-5': store.currentNavName === 'watch_later' }">
               <PhPlayCircle :weight="store.currentNavName === 'watch_later' ? 'fill' : 'regular'" size="28" />
@@ -160,7 +160,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
             <n-badge :value="store.uncompletedProgressesCount" :offset="[-7, 7]">
               <div
                 ref="downloadButtonRef"
-                class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+                class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
                 @click="store.currentNavName = 'download'"
                 :class="{ 'text-sky-5': store.currentNavName === 'download' }">
                 <PhDownload :weight="store.currentNavName === 'download' ? 'fill' : 'regular'" size="28" />
@@ -173,7 +173,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           已下载内容
           <template #trigger>
             <div
-              class="flex cursor-pointer hover:text-sky-5 hover:bg-gray-2/70 rounded p-1 my-1"
+              class="flex cursor-pointer hover:text-sky-5 dark:hover:text-sky-4 hover:bg-gray-2/70 dark:hover:bg-white/10 rounded p-1 my-1"
               @click="store.currentNavName = 'library'"
               :class="{ 'text-sky-5': store.currentNavName === 'library' }">
               <PhFilmStrip :weight="store.currentNavName === 'library' ? 'fill' : 'regular'" size="28" />
@@ -217,15 +217,15 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
       <div class="flex flex-col flex-1 min-w-0 min-h-0">
         <div
           v-if="isMobile && isMineActive"
-          class="flex shrink-0 bg-white border-b-solid border-b-1 border-b-[#E5E5E5]">
+          class="flex shrink-0 bg-white dark:bg-[#18181C] border-b-solid border-b-1 border-b-[#E5E5E5] dark:border-b-[#2D2D33]">
           <div
             v-for="tab in mineTabs"
             :key="tab.name"
             class="flex-1 text-center py-2.5 text-sm cursor-pointer border-b-solid border-b-2 whitespace-nowrap"
             :class="
               store.currentNavName === tab.name
-                ? 'text-sky-5 font-medium border-b-sky-5'
-                : 'text-gray-6 border-b-transparent'
+                ? 'text-sky-5 dark:text-sky-4 font-medium border-b-sky-5'
+                : 'text-gray-6 dark:text-gray-4 border-b-transparent'
             "
             @click="store.currentNavName = tab.name">
             {{ tab.label }}
@@ -258,7 +258,9 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
       </div>
 
       <!-- 手机端底部菜单栏 -->
-      <nav v-if="isMobile" class="mobile-nav flex shrink-0 bg-[#F9F9F9] border-t-solid border-t-1 border-t-[#DADADA]">
+      <nav
+        v-if="isMobile"
+        class="mobile-nav flex shrink-0 bg-[#F9F9F9] dark:bg-[#18181C] border-t-solid border-t-1 border-t-[#DADADA] dark:border-t-[#2D2D33]">
         <div
           class="mobile-nav-item"
           :class="{ 'text-sky-5': store.currentNavName === 'search' }"
@@ -312,7 +314,7 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
           <div
             v-for="item in settingsSheetItems"
             :key="item.key"
-            class="flex items-center gap-3 py-3 px-1 cursor-pointer active:bg-gray-1 border-b-solid border-b-1 border-b-[#F0F0F0] last:border-b-0"
+            class="flex items-center gap-3 py-3 px-1 cursor-pointer active:bg-gray-1 dark:active:bg-white/10 border-b-solid border-b-1 border-b-[#F0F0F0] dark:border-b-[#2D2D33] last:border-b-0"
             @click="handleSettingsSheetClick(item.key)">
             <n-icon size="22">
               <component :is="item.icon" />
@@ -349,8 +351,20 @@ provide(navDownloadButtonRefKey, downloadButtonRef)
   -webkit-tap-highlight-color: transparent;
 }
 
+:global(html.dark) .mobile-nav-item {
+  color: #9ca3af;
+}
+
+:global(html.dark) .mobile-nav-item.text-sky-5 {
+  color: #38bdf8;
+}
+
 .mobile-nav-item:active {
   @apply bg-gray-2/70;
+}
+
+:global(html.dark) .mobile-nav-item:active {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 :global(.n-notification-main__header) {

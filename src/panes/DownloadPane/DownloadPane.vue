@@ -178,7 +178,7 @@ onMounted(async () => {
   <div class="h-full flex flex-col overflow-auto" v-if="store.config !== undefined">
     <div class="flex items-center m-2 mb-0 max-md:flex-col max-md:items-stretch max-md:gap-1">
       <DownloadDirInput />
-      <span class="ml-2 whitespace-nowrap max-md:ml-0 max-md:text-xs max-md:text-gray-6">
+      <span class="ml-2 whitespace-nowrap max-md:ml-0 max-md:text-xs max-md:text-gray-6 dark:max-md:text-gray-4">
         下载速度：{{ store.downloadSpeed }}
       </span>
     </div>

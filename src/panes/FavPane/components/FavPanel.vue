@@ -243,7 +243,7 @@ function useFavCard(
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div
       v-if="store.config !== undefined"
-      class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-solid border-gray-200 bg-[#F9FAFB] text-xs">
+      class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-solid border-gray-200 dark:border-zinc-800 bg-[#F9FAFB] dark:bg-[#18181C] text-xs">
       <div class="flex items-center gap-2">
         <n-switch v-model:value="store.config.auto_download_fav_enabled" size="small" />
         <span class="font-bold text-sm">新增收藏自动下载</span>
@@ -266,7 +266,7 @@ function useFavCard(
         <n-tag v-if="favWatchStatus" size="small" type="info" :bordered="false">
           已自动入队 {{ favWatchStatus.total_auto_downloaded }} 个
         </n-tag>
-        <span v-if="favWatchStatus?.last_check_ts" class="text-gray-500">
+        <span v-if="favWatchStatus?.last_check_ts" class="text-gray-500 dark:text-gray-400">
           上次检查:
           <n-time unix :time="favWatchStatus.last_check_ts" type="relative" />
         </span>
@@ -274,7 +274,7 @@ function useFavCard(
           检查异常
         </n-tag>
       </template>
-      <span v-else class="text-gray-500">开启后仅自动下载后续新增的收藏（不回溯旧收藏）</span>
+      <span v-else class="text-gray-500 dark:text-gray-400">开启后仅自动下载后续新增的收藏（不回溯旧收藏）</span>
 
       <div class="ml-auto flex items-center gap-1.5">
         <n-tag size="small" :type="store.config.auto_download_fav_enabled ? 'success' : 'default'" :bordered="false">
@@ -293,7 +293,7 @@ function useFavCard(
     </div>
 
     <div class="fav-panel-selection-container flex flex-col flex-1 px-2 overflow-auto" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="media in favInfo.medias" :key="media.id">
           <FavCard
@@ -302,7 +302,7 @@ function useFavCard(
             :data-key="media.id"
             :class="[
               'selectable border border-solid border-transparent',
-              selectedIds.has(media.id) ? 'selected shadow-md' : 'hover:bg-gray-1',
+              selectedIds.has(media.id) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6',
             ]"
             :media="media"
             :download-episode="downloadEpisode"
@@ -314,14 +314,14 @@ function useFavCard(
           <FavCard
             v-else-if="media.attr === 0 && media.type === 24"
             ref="favCardRefs"
-            class="border border-solid border-transparent hover:border-gray-3"
+            class="border border-solid border-transparent hover:border-gray-3 dark:hover:border-zinc-700"
             :media="media"
             :search="searchPaneRef?.search" />
 
           <FavCard
             v-else
             ref="favCardRefs"
-            class="border border-solid border-transparent hover:border-gray-3"
+            class="border border-solid border-transparent hover:border-gray-3 dark:hover:border-zinc-700"
             :media="media" />
         </template>
       </div>
@@ -375,11 +375,13 @@ function useFavCard(
                 恢复全部监控
               </n-button>
             </div>
-            <div class="text-xs text-gray-500">不勾选任何收藏夹时，默认监控全部个人创建的收藏夹。</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">
+              不勾选任何收藏夹时，默认监控全部个人创建的收藏夹。
+            </div>
             <n-checkbox-group
               v-if="favFolders !== undefined"
               v-model:value="store.config.auto_download_fav_folder_ids"
-              class="max-h-48 overflow-auto border border-solid border-gray-200 rounded p-2">
+              class="max-h-48 overflow-auto border border-solid border-gray-200 dark:border-zinc-700 rounded p-2">
               <div class="flex flex-col gap-1.5">
                 <n-checkbox v-for="folder in favFolders.list" :key="folder.id" :value="folder.id">
                   {{ folder.title }} ({{ folder.media_count }})
@@ -399,6 +401,7 @@ function useFavCard(
 
 <style scoped>
 .fav-panel-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>

@@ -83,7 +83,8 @@ async function copyDirPath() {
       style="width: 760px; max-width: 95vw"
       @close="showing = false">
       <div class="flex flex-col gap-3">
-        <div class="flex items-center gap-2 text-xs text-gray-500 bg-gray-100 rounded px-2.5 py-1.5">
+        <div
+          class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-white/6 rounded px-2.5 py-1.5">
           <span class="truncate flex-1" :title="episodeDir">服务端路径：{{ episodeDir }}</span>
           <n-button size="tiny" quaternary @click="copyDirPath">
             <template #icon>
@@ -124,7 +125,8 @@ async function copyDirPath() {
         </div>
 
         <n-spin :show="loading">
-          <div class="border border-solid border-gray-200 rounded max-h-64 overflow-auto divide-y divide-gray-100">
+          <div
+            class="border border-solid border-gray-200 dark:border-zinc-700 rounded max-h-64 overflow-auto divide-y divide-gray-100 dark:divide-zinc-800">
             <n-empty v-if="files.length === 0" description="暂无文件" class="py-8" />
             <div v-for="file in files" :key="file.name" class="flex items-center gap-2 px-3 py-2 text-sm">
               <span class="truncate flex-1" :title="file.name">{{ file.name }}</span>

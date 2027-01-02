@@ -218,7 +218,7 @@ const PluginCard = defineComponent({
       const advancedShowing = isAdvancedShown(props.pluginInfo.path)
 
       return (
-        <div class="rounded border-1 border-solid border-gray-3 px-3 py-2 flex flex-col gap-1">
+        <div class="rounded border-1 border-solid border-gray-3 dark:border-zinc-700 px-3 py-2 flex flex-col gap-1">
           <div class="flex items-center flex-wrap gap-2">
             <span class="font-bold text-sm">{props.pluginInfo.descriptor.name}</span>
             <NTag size="small">v{props.pluginInfo.descriptor.version}</NTag>
@@ -227,7 +227,7 @@ const PluginCard = defineComponent({
             </NTag>
           </div>
 
-          <div class="text-xs text-gray-6 break-words">{props.pluginInfo.descriptor.description}</div>
+          <div class="text-xs text-gray-6 dark:text-gray-4 break-words">{props.pluginInfo.descriptor.description}</div>
 
           <div class="flex flex-col">
             <NCollapseTransition show={advancedShowing}>
@@ -326,7 +326,11 @@ const PluginCard = defineComponent({
         @change="handleFileInputChange" />
       <div
         class="flex items-center gap-2 rounded-md border border-dashed px-2 py-1 transition-colors"
-        :class="isDragOverDropZone ? 'border-sky-4 bg-sky-1/70' : 'border-gray-3 bg-transparent'"
+        :class="
+          isDragOverDropZone
+            ? 'border-sky-4 bg-sky-1/70 dark:bg-sky-500/15'
+            : 'border-gray-3 dark:border-zinc-700 bg-transparent'
+        "
         @dragover.prevent="isDragOverDropZone = true"
         @dragleave.prevent="isDragOverDropZone = false"
         @drop.prevent="handleDrop">
@@ -338,7 +342,7 @@ const PluginCard = defineComponent({
           </template>
           上传插件
         </n-button>
-        <span class="text-xs text-gray-6">也可以拖入此处上传 (.so)</span>
+        <span class="text-xs text-gray-6 dark:text-gray-4">也可以拖入此处上传 (.so)</span>
       </div>
 
       <n-button class="ml-auto" size="small" @click="copyPluginDir">复制插件目录</n-button>

@@ -215,7 +215,7 @@ defineExpose({
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div class="h-full flex flex-col uncompleted-progresses-selection-container px-2" @contextmenu="showDropdown">
       <div class="flex pc-selection-hint">
-        <span class="animate-pulse text-violet">
+        <span class="animate-pulse text-violet dark:text-violet-400">
           左键拖动进行框选，右键打开菜单，双击暂停/继续，失败的任务也可以继续
         </span>
       </div>
@@ -245,6 +245,7 @@ defineExpose({
 }
 
 .uncompleted-progresses-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>

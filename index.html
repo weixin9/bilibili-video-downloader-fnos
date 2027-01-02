@@ -5,7 +5,24 @@
     <link rel="icon" type="image/png" href="./app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
     <title>Bi视频下载器</title>
+    <script>
+      ;(function () {
+        try {
+          var mode = localStorage.getItem('bvd_theme_mode')
+          var dark =
+            mode === 'dark' ||
+            (mode !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) {
+            document.documentElement.classList.add('dark')
+            document.documentElement.style.colorScheme = 'dark'
+          } else {
+            document.documentElement.style.colorScheme = 'light'
+          }
+        } catch (e) {}
+      })()
+    </script>
   </head>
 
   <body>

@@ -317,7 +317,7 @@ function useFavCard(
 
     <SelectionArea ref="selectionAreaRef" :options="selectionOptions" @move="updateSelectedIds" @start="unselectAll" />
     <div class="history-panel-selection-container flex flex-col flex-1 px-2 overflow-auto" @contextmenu="showDropdown">
-      <div class="animate-pulse text-violet pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
+      <div class="animate-pulse text-violet dark:text-violet-400 pc-selection-hint">左键拖动进行框选，右键打开菜单</div>
       <div class="flex flex-wrap gap-2">
         <template v-for="historyDetail in historyInfo.list" :key="historyDetail.kid">
           <HistoryCard
@@ -326,7 +326,7 @@ function useFavCard(
             :data-key="historyDetail.kid"
             :class="[
               'selectable border border-solid border-transparent',
-              selectedIds.has(historyDetail.kid) ? 'selected shadow-md' : 'hover:bg-gray-1',
+              selectedIds.has(historyDetail.kid) ? 'selected shadow-md' : 'hover:bg-gray-1 dark:hover:bg-white/6',
             ]"
             episode-type="Normal"
             :history-detail="historyDetail"
@@ -339,7 +339,7 @@ function useFavCard(
           <HistoryCard
             v-else-if="historyDetail.badge === '课堂'"
             ref="historyCardRefs"
-            class="border border-solid border-transparent hover:border-gray-3"
+            class="border border-solid border-transparent hover:border-gray-3 dark:hover:border-zinc-700"
             episode-type="Cheese"
             :history-detail="historyDetail"
             :search="searchPaneRef?.search" />
@@ -347,7 +347,7 @@ function useFavCard(
           <HistoryCard
             v-else
             ref="historyCardRefs"
-            class="border border-solid border-transparent hover:border-gray-3"
+            class="border border-solid border-transparent hover:border-gray-3 dark:hover:border-zinc-700"
             episode-type="Bangumi"
             :history-detail="historyDetail"
             :search="searchPaneRef?.search" />
@@ -373,6 +373,7 @@ function useFavCard(
 
 <style scoped>
 .history-panel-selection-container .selected {
-  @apply bg-[rgb(204,232,255)];
+  background-color: var(--bvd-selected-bg);
+  border-color: var(--bvd-selected-border);
 }
 </style>
