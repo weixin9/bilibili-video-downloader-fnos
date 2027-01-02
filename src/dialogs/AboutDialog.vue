@@ -30,7 +30,7 @@ onMounted(async () => {
         <div class="flex flex-col w-full gap-row-3 px-6 max-md:px-1">
           <div class="flex items-center justify-between py-2 px-4 bg-gray-100 dark:bg-white/6 rounded-lg">
             <span class="text-gray-500 dark:text-gray-400">软件版本</span>
-            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.3' }} (NAS WebUI)</div>
+            <div class="font-medium">v{{ serverInfo?.version ?? '1.0.4' }} (NAS WebUI)</div>
           </div>
           <div
             v-if="serverInfo"
